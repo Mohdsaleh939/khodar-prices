@@ -74,8 +74,30 @@
       "tags": "eggplant, food, vegetable, produce, aubergine, organic, healthy, closeup, eggplant, eggplant, eggplant, eggplant, eggplant"
     }
   ],
-  "bell-pepper": [],
-  "hot-pepper": [],
+  "bell-pepper": [
+    {
+      "id": 7250253,
+      "pixabay": "https://pixabay.com/photos/vegetables-bell-peppers-peppers-7250253/",
+      "tags": "vegetables, bell peppers, peppers"
+    }
+  ],
+  "hot-pepper": [
+    {
+      "id": 3180002,
+      "pixabay": "https://pixabay.com/photos/hot-chili-pepper-nature-color-flora-3180002/",
+      "tags": "hot chili pepper, nature, color, flora, bright, closeup, isolate, white, food, close, macro, natural, freshness, healthy, delicious, fresh, diet, organic, raw, nutrition, vegetarian, tasty, gourmet, red, eating, vitamin, vegetable, pepper, detox, antioxidant, super food, healthy eating, vegan, domestic food, group, whole food, mexican"
+    },
+    {
+      "id": 4449886,
+      "pixabay": "https://pixabay.com/photos/chili-peppers-chili-red-vegetables-4449886/",
+      "tags": "chili peppers, chili, red, vegetables, food, sharp, capsicum"
+    },
+    {
+      "id": 3117498,
+      "pixabay": "https://pixabay.com/photos/chili-super-sharp-red-edible-sharp-3117498/",
+      "tags": "chili, super sharp, red, edible, sharp, pods, hot peppers, sharpness, chili peppers, food, fiery, vegetables, coloured, pepperoni, fire, chili, chili, chili, chili, chili"
+    }
+  ],
   "zucchini": [
     {
       "pixabay": "https://pixabay.com/photos/zucchini-vegetable-squash-6808371/",
@@ -108,9 +130,36 @@
       "tags": "broccoli, food, green, nature, healthy, leaf, natural, raw, vegetable, cabbage, green food, green vegetables, green healthy, green leaf, green leaves, green natural"
     }
   ],
-  "cauliflower": [],
+  "cauliflower": [
+    {
+      "id": 4147118,
+      "pixabay": "https://pixabay.com/photos/cauliflower-vegetable-white-green-4147118/",
+      "tags": "cauliflower, vegetable, white, green, fruit, healthy, vegan, vitamin, nutrition, fresh, food, delicious, vitamins, mature, diet, vegetarian, organic, harvest, nature, health, kitchen, natural, greenhouse, cauliflower, cauliflower, cauliflower, cauliflower, cauliflower"
+    },
+    {
+      "id": 2534064,
+      "pixabay": "https://pixabay.com/photos/cauliflower-cauliflower-roses-2534064/",
+      "tags": "cauliflower, cauliflower roses, transparent background, png, cauliflower, cauliflower, cauliflower, cauliflower, cauliflower"
+    }
+  ],
   "broccoli": [],
-  "corn": [],
+  "corn": [
+    {
+      "id": 1751321,
+      "pixabay": "https://pixabay.com/photos/corn-natural-ripe-harvest-fall-1751321/",
+      "tags": "corn, natural, ripe, harvest, fall, food, vegetarian, gold, yellow, corn, corn, corn, corn, corn"
+    },
+    {
+      "id": 1726017,
+      "pixabay": "https://pixabay.com/photos/corn-food-organic-healthy-1726017/",
+      "tags": "corn, food, organic, healthy, agriculture, orange food, orange healthy, corn, corn, corn, corn, corn"
+    },
+    {
+      "id": 9757541,
+      "pixabay": "https://pixabay.com/photos/corn-red-corn-food-vegetables-9757541/",
+      "tags": "corn, red corn, food, vegetables"
+    }
+  ],
   "mushroom": [
     {
       "pixabay": "https://pixabay.com/photos/shiitake-mushroom-food-gourmet-5422407/",
@@ -167,7 +216,18 @@
       "tags": "lemon, mint, healthy, food, leaf, health, nature, fruit, freshness, color, tropical, refreshment, bright, diet, closeup, delicious, fresh, vegetarian, raw, dieting, eating, organic, vegan, natural, detox, vitamin, white, drop, studio, one, white background, isolated, lemon, lemon, lemon, lemon, lemon, mint"
     }
   ],
-  "olive": [],
+  "olive": [
+    {
+      "id": 4636996,
+      "pixabay": "https://pixabay.com/photos/olives-green-mediterranean-olive-4636996/",
+      "tags": "olives, green, mediterranean, olive, greece, olives, olives, olives, olives, olive, olive, olive, olive, olive, greece, greece"
+    },
+    {
+      "id": 4173172,
+      "pixabay": "https://pixabay.com/photos/oil-ingredient-natural-ingredients-4173172/",
+      "tags": "oil, ingredient, natural, ingredients, food, olive, olive, olive, olive, olive, olive"
+    }
+  ],
   "lemon": [
     {
       "pixabay": "https://pixabay.com/photos/lemon-mint-ginger-food-healthy-3184267/",
@@ -278,22 +338,38 @@
   ],
   "watermelon": [
     {
+      "id": 715608,
       "pixabay": "https://pixabay.com/photos/watermelon-illusion-paint-715608/",
       "tags": "watermelon, illusion, paint, watermelon, watermelon, watermelon, watermelon, watermelon"
     },
     {
-      "pixabay": "https://pixabay.com/photos/watermelon-slices-food-cut-juicy-5083173/",
-      "tags": "watermelon, slices, cool backgrounds, wallpaper 4k, free wallpaper, nature, food, cut, juicy, windows wallpaper, wallpaper hd, summer, creative, background, hd wallpaper, beautiful wallpaper, sweet, free background, desktop backgrounds, 4k wallpaper, wallpaper, mac wallpaper, laptop wallpaper, fresh, 4k wallpaper 1920x1080, full hd wallpaper, fruit"
+      "id": 943753,
+      "pixabay": "https://pixabay.com/photos/melon-fruit-food-edible-yummy-943753/",
+      "tags": "melon, fruit, food, edible, yummy, healthy, tasty, watermelon, red, shell, bowl of fruit, watermelon, watermelon, watermelon, watermelon, watermelon"
     },
     {
-      "pixabay": "https://pixabay.com/photos/food-fruit-healthy-food-pineapple-1866882/",
-      "tags": "food, fruit, healthy food, pineapple, tropical fruit, watermelon, pineapple, pineapple, watermelon, watermelon, watermelon, watermelon, watermelon"
+      "id": 882097,
+      "pixabay": "https://pixabay.com/photos/watermelon-fruit-slice-melon-food-882097/",
+      "tags": "watermelon, fruit, slice, melon, food, natural, watermelon, watermelon, watermelon, watermelon, watermelon"
     }
   ],
-  "melon": {
-    "pixabay": "https://pixabay.com/photos/christmas-bauble-red-ball-15738/",
-    "user": "PublicDomainPictures"
-  },
+  "melon": [
+    {
+      "id": 6932408,
+      "pixabay": "https://pixabay.com/photos/cantaloupe-fruit-food-melon-6932408/",
+      "tags": "cantaloupe, fruit, food, melon, net melon, produce, healthy, nutrition, vitamins, organic, nature, closeup, cantaloupe, cantaloupe, cantaloupe, cantaloupe, cantaloupe"
+    },
+    {
+      "id": 848086,
+      "pixabay": "https://pixabay.com/photos/melons-cantaloupe-watermelon-848086/",
+      "tags": "melons, cantaloupe, watermelon, honey dew, summer, sweet, food, healthy, fruit, nature, organic, delicious, vitamin, refreshing, nutritious, natural"
+    },
+    {
+      "id": 848085,
+      "pixabay": "https://pixabay.com/photos/melons-cantaloupe-watermelon-848085/",
+      "tags": "melons, cantaloupe, watermelon, honey dew, summer, sweet, food, healthy, fruit, organic, delicious, vitamin, nature, refreshing, nutritious, natural"
+    }
+  ],
   "strawberry": [
     {
       "pixabay": "https://pixabay.com/photos/strawberry-fruit-yummy-red-cute-272810/",

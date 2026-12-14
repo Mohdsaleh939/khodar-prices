@@ -129,10 +129,17 @@ async function svgImg(item) {
   if (!imgCache["svg:" + key]) imgCache["svg:" + key] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVGS[key]));
   return imgCache["svg:" + key];
 }
+let bundled = new Set();   // photo keys that exist in assets/photos (real cut-out photos)
+async function loadManifest() { try { const r = await fetch("photos/manifest.json", { cache:"no-store" }); if (r.ok) bundled = new Set(await r.json()); } catch(e) {} }
 async function productImg(item) {
   if (photos[item]) {
     if (!imgCache["ph:" + item]) imgCache["ph:" + item] = await loadImg(photos[item]);
     return { img: imgCache["ph:" + item], photo: true };
+  }
+  const f = ITEMS.find(x => x[0] === item), pk = f && f[2];
+  if (pk && bundled.has(pk)) {
+    if (!imgCache["cut:" + pk]) imgCache["cut:" + pk] = await loadImg("photos/" + pk + ".png");
+    if (imgCache["cut:" + pk]) return { img: imgCache["cut:" + pk], photo: false, cut: true };
   }
   return { img: await svgImg(item), photo: false };
 }
@@ -235,8 +242,10 @@ function burst(ctx, cx, cy, R, text, t) {
 function drawProduct(ctx, p, cx, cy, size, t) {
   if (!p.img) return;
   if (!p.photo) {
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24;
-    ctx.drawImage(p.img, cx - size/2, cy - size/2, size, size); ctx.restore(); return;
+    const im = p.img, k = Math.min(size / im.width, size / im.height) * (p.cut ? 1.12 : 1);
+    const w = im.width * k, h = im.height * k;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = p.cut ? 30 : 40; ctx.shadowOffsetY = p.cut ? 18 : 24;
+    ctx.drawImage(im, cx - w/2, cy - h/2, w, h); ctx.restore(); return;
   }
   const r = size / 2;
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
@@ -322,7 +331,7 @@ async function draw() {
     const fh = footer(ctx, W, H, t);
     drawProduct(ctx, p, W*.55, 470, p.photo ? 470 : 520, t);
     // name
-    const nameY = H - fh - 120;
+    const nameY = H - fh - (fh ? 120 : 160);
     ctx.save(); ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ctx.shadowColor = "rgba(255,255,255,.9)"; ctx.shadowBlur = 0; ctx.lineWidth = 14; ctx.strokeStyle = t.bg; ctx.lineJoin = "round";
     fit(ctx, r.item, 560, 170, 900); ctx.strokeText(r.item, W - 330, nameY); ctx.fillText(r.item, W - 330, nameY); ctx.restore();
@@ -385,6 +394,7 @@ function showLogo(u) { const b = $("logoBtn"); b.textContent = ""; b.style.backg
 
 (async () => {
   renderThemes();
+  await loadManifest();
   const lg = await idb.get("logo"); if (lg) { logoImg = await loadImg(lg); showLogo(lg); }
   for (const [n] of ITEMS) { const p = await idb.get("ph:" + n); if (p) photos[n] = p; }
   renderRows(); draw();

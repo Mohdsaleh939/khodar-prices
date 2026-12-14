@@ -169,16 +169,27 @@ class Verifier:
         texts = [f"a photo of {v}, isolated on white" for v in CLIP_LABELS.values()] + \
                 [f"a photo of {d}" for d in DISTRACTORS]
         with torch.no_grad():
-            t = self.model.get_text_features(**self.proc(text=texts, return_tensors="pt", padding=True))
+            t = self._text_emb(self.proc(text=texts, return_tensors="pt", padding=True))
         self.text = t / t.norm(dim=-1, keepdim=True)
         self.names = list(CLIP_LABELS.values()) + DISTRACTORS
+
+    # Compute CLIP embeddings directly from the sub-models + projections.
+    # get_text_features/get_image_features return a tensor in transformers 4.x but a
+    # BaseModelOutputWithPooling in 5.x; this path works the same on both.
+    def _text_emb(self, inputs):
+        out = self.model.text_model(input_ids=inputs["input_ids"], attention_mask=inputs.get("attention_mask"))
+        return self.model.text_projection(out.pooler_output)
+
+    def _image_emb(self, inputs):
+        out = self.model.vision_model(pixel_values=inputs["pixel_values"])
+        return self.model.visual_projection(out.pooler_output)
 
     def check(self, rgba, key):
         """-> (ok, prob_of_key, best_name)"""
         bg = Image.new("RGB", rgba.size, "white")
         bg.paste(rgba, mask=rgba.getchannel("A") if rgba.mode == "RGBA" else None)
         with self.torch.no_grad():
-            f = self.model.get_image_features(**self.proc(images=bg, return_tensors="pt"))
+            f = self._image_emb(self.proc(images=bg, return_tensors="pt"))
             f = f / f.norm(dim=-1, keepdim=True)
             p = (100 * f @ self.text.T).softmax(dim=-1)[0]
         best = int(p.argmax())

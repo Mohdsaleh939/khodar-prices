@@ -1,170 +1,437 @@
 {
-  "tomato": {
-    "pixabay": "https://pixabay.com/photos/tomato-isolated-vegetarian-meal-316743/",
-    "user": "PublicDomainPictures"
-  },
-  "cucumber": {
-    "pixabay": "https://pixabay.com/photos/cucumbers-salad-vegetables-food-1799262/",
-    "user": "3638148"
-  },
-  "potato": {
-    "pixabay": "https://pixabay.com/photos/agriculture-food-fresh-group-72254/",
-    "user": "PublicDomainPictures"
-  },
-  "sweet-potato": {
-    "pixabay": "https://pixabay.com/photos/apple-red-fruit-food-fresh-ripe-1834639/",
-    "user": "Pexels"
-  },
-  "onion": {
-    "pixabay": "https://pixabay.com/photos/onion-bulbs-food-fresh-healthy-84722/",
-    "user": "PublicDomainPictures"
-  },
-  "garlic": {
-    "pixabay": "https://pixabay.com/photos/garlic-garlic-cloves-10262210/",
-    "user": "kumarsu6745_"
-  },
-  "carrot": {
-    "pixabay": "https://pixabay.com/photos/carrot-leaf-flora-nature-vegetable-3179988/",
-    "user": "majacvetojevic"
-  },
-  "eggplant": {
-    "pixabay": "https://pixabay.com/photos/isolated-set-vegetables-basket-219955/",
-    "user": "Larisa-K"
-  },
-  "bell-pepper": {
-    "pixabay": "https://pixabay.com/photos/isolated-set-vegetables-basket-219954/",
-    "user": "Larisa-K"
-  },
-  "hot-pepper": {
-    "pixabay": "https://pixabay.com/photos/chili-super-sharp-red-edible-sharp-3117498/",
-    "user": "Alexas_Fotos"
-  },
-  "zucchini": {
-    "pixabay": "https://pixabay.com/photos/courgettes-zuchini-pumpkin-cook-5387743/",
-    "user": "hkama"
-  },
+  "tomato": [
+    {
+      "pixabay": "https://pixabay.com/photos/a-tomato-red-delicious-vitamins-877019/",
+      "tags": "a tomato, red, delicious, vitamins, three, food, white background, appetizing, a tomato, a tomato, a tomato, a tomato, a tomato"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/tomatoes-vegetables-food-fresh-1239177/",
+      "tags": "tomatoes, vegetables, food, fresh, healthy, ripe, organic, sweet, produce, tomatoes, tomatoes, tomatoes, tomatoes, tomatoes, vegetables, vegetables"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/tomatoes-organic-fresh-red-food-4348557/",
+      "tags": "tomatoes, organic, fresh, red, food, tomatoes, tomatoes, tomatoes, tomatoes, tomatoes"
+    }
+  ],
+  "cucumber": [
+    {
+      "pixabay": "https://pixabay.com/photos/cucumber-green-vegetable-long-845953/",
+      "tags": "cucumber, windows wallpaper, green, vegetable, wallpaper hd, full hd wallpaper, wallpaper 4k, nature, long, fresh, vitamin, 4k wallpaper, laptop wallpaper, free wallpaper, greens, cool backgrounds, vitamins, benefit, food, hd wallpaper, one, background, free background, 4k wallpaper 1920x1080, raw, delicious, appetite, nutrition, large, the whole, straight, isolated, summer, desktop backgrounds, beautiful wallpaper, mac wallpaper, healthy"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/cucumber-guckummer-gummer-kukumer-3480646/",
+      "tags": "cucumber, guckummer, gummer, kukumer, umurken, guggummere, vegetables, food, healthy, vitamins, cucumber, cucumber, cucumber, cucumber, cucumber, kukumer, food"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/cucumber-vegetables-vegetable-155710/",
+      "tags": "cucumber, vegetables, vegetable, healthy, vegetarian, fresh, ingredient, nutrition, organic, nutritious, agriculture, ingredients, green, cucumber, cucumber, cucumber, cucumber, cucumber"
+    }
+  ],
+  "potato": [
+    {
+      "pixabay": "https://pixabay.com/photos/potatoes-healthy-like-to-eat-like-3165677/",
+      "tags": "potatoes, healthy, like to eat, like, yummy, food, versatile, nourishment, agriculture, product, potatoes, potatoes, potatoes, potatoes, potatoes"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/agriculture-food-fresh-group-72254/",
+      "tags": "agriculture, food, fresh, group, harvest, healthy, ingredient, organic, pile, potato, produce, raw, root, isolated, uncooked, vegetable, vegetarian, white, yellow, potato, potato, potato, potato, potato"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/potatoes-root-vegetables-2795/",
+      "tags": "potatoes, root, vegetables, root vegetables, root crops, harvest, produce, organic, food, fresh, healthy, isolated, potatoes, potatoes, potatoes, potatoes, potatoes"
+    }
+  ],
+  "sweet-potato": [
+    {
+      "pixabay": "https://pixabay.com/photos/sweet-potato-ipomoea-batatas-batate-2895514/",
+      "tags": "sweet potato, ipomoea batatas, batate, white potato tuber winds, crop, bindweed, convolvulaceae, food, sweet potato, sweet potato, sweet potato, sweet potato, sweet potato"
+    }
+  ],
+  "onion": [
+    {
+      "pixabay": "https://pixabay.com/photos/onion-bulbs-food-fresh-healthy-84722/",
+      "tags": "onion bulbs, food, fresh, healthy, ingredient, isolated, onions, organic, raw, onion, root, seasoning, pile, spice, vegetable, vegetarian, whole, yellow, onions, onion, onion, onion, onion, onion"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/onions-vegetables-food-nourishment-3177015/",
+      "tags": "onions, vegetables, food, nourishment, healthy, fresh"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/onion-healthy-vegetable-flavor-5187140/",
+      "tags": "onion, healthy, vegetable, flavor, seasoning, ingredient, isolated, onion, onion, onion, onion, onion"
+    }
+  ],
+  "garlic": [],
+  "carrot": [
+    {
+      "pixabay": "https://pixabay.com/photos/carrots-vegetables-food-fresh-7771958/",
+      "tags": "carrots, vegetables, food, fresh, healthy, vitamins, organic, sliced, carrots, carrots, carrots, carrots, carrots"
+    }
+  ],
+  "eggplant": [
+    {
+      "pixabay": "https://pixabay.com/photos/eggplant-food-vegetable-produce-6136659/",
+      "tags": "eggplant, food, vegetable, produce, aubergine, organic, healthy, closeup, eggplant, eggplant, eggplant, eggplant, eggplant"
+    }
+  ],
+  "bell-pepper": [],
+  "hot-pepper": [],
+  "zucchini": [
+    {
+      "pixabay": "https://pixabay.com/photos/zucchini-vegetable-squash-6808371/",
+      "tags": "zucchini, vegetable, squash, sliced zucchini, isolated, zucchini, zucchini, zucchini, zucchini, zucchini"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/zucchini-vegetables-food-vegan-8346555/",
+      "tags": "zucchini, vegetables, food, vegan, nourishment, fruit, healthy"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/tomatoes-zucchini-vegetables-2314638/",
+      "tags": "tomatoes, zucchini, vegetables, ratatouille, ratatouille, ratatouille, ratatouille, ratatouille, ratatouille"
+    }
+  ],
   "lettuce": {
     "pixabay": "https://pixabay.com/photos/burger-fast-food-cheeseburger-food-8869971/",
     "user": "murtaz_06"
   },
-  "cabbage": {
-    "pixabay": "https://pixabay.com/photos/kale-green-white-plant-isolated-316559/",
-    "user": "PublicDomainPictures"
-  },
-  "cauliflower": {
-    "pixabay": "https://pixabay.com/photos/cabbage-colored-white-delicious-957778/",
-    "user": "Pavlofox"
-  },
-  "broccoli": {
-    "pixabay": "https://pixabay.com/photos/appetite-broccoli-brocoli-broccolli-1238251/",
-    "user": "Shutterbug26"
-  },
-  "corn": {
-    "pixabay": "https://pixabay.com/photos/corn-natural-ripe-harvest-fall-1751321/",
-    "user": "Larisa-K"
-  },
-  "mushroom": {
-    "pixabay": "https://pixabay.com/photos/vegetables-vitamins-diet-food-eat-2202485/",
-    "user": "WikimediaImages"
-  },
-  "peas": {
-    "pixabay": "https://pixabay.com/photos/peas-vegetable-healthy-health-16803/",
-    "user": "PublicDomainPictures"
-  },
-  "ginger": {
-    "pixabay": "https://pixabay.com/photos/fresh-ginger-isolated-food-3184274/",
-    "user": "majacvetojevic"
-  },
+  "cabbage": [
+    {
+      "pixabay": "https://pixabay.com/photos/vegetable-food-cabbage-4357041/",
+      "tags": "vegetable, food, cabbage, green vegetables, purple cabbage, cabbage, purple cabbage, purple cabbage, purple cabbage, purple cabbage, purple cabbage"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/food-vegetables-cabbage-broccoli-4559927/",
+      "tags": "food, vegetables, cabbage, broccoli, green, whole, white background, broccoli, broccoli, broccoli, broccoli, broccoli"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/broccoli-food-green-healthy-leaf-1239149/",
+      "tags": "broccoli, food, green, nature, healthy, leaf, natural, raw, vegetable, cabbage, green food, green vegetables, green healthy, green leaf, green leaves, green natural"
+    }
+  ],
+  "cauliflower": [],
+  "broccoli": [],
+  "corn": [],
+  "mushroom": [
+    {
+      "pixabay": "https://pixabay.com/photos/shiitake-mushroom-food-gourmet-5422407/",
+      "tags": "shiitake mushroom, food, gourmet, eating, delicious, shiitake mushroom, shiitake mushroom, shiitake mushroom, shiitake mushroom, shiitake mushroom"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/mushroom-porcini-mushrooms-forest-913499/",
+      "tags": "mushroom, nature, porcini mushrooms, forest"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/jar-mushrooms-canned-food-1528314/",
+      "tags": "jar, mushrooms, canned food, jar, jar, mushrooms, canned food, canned food, canned food, canned food, canned food"
+    }
+  ],
+  "peas": [
+    {
+      "pixabay": "https://pixabay.com/photos/peas-vegetables-legume-1144/",
+      "tags": "peas, vegetables, legume, peas, peas, peas, peas, peas"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/pea-pod-vegetables-portrait-8323324/",
+      "tags": "pea, pod, vegetables, portrait, healthy"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/peas-vegetables-green-peas-legume-7340497/",
+      "tags": "peas, vegetables, green peas, legume, food, pea pods"
+    }
+  ],
+  "ginger": [
+    {
+      "pixabay": "https://pixabay.com/photos/ginger-vegetables-food-1960613/",
+      "tags": "ginger, vegetables, food, ginger, ginger, ginger, ginger, ginger"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/ginger-rhizome-root-zingiberaceae-8120494/",
+      "tags": "ginger, rhizome, root, zingiberaceae, spicy, aromatic, healthy, culinary, herbal, anti-inflammatory"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/ginger-rhizome-root-zingiberaceae-8120491/",
+      "tags": "ginger, rhizome, root, zingiberaceae, spicy, aromatic, healthy, culinary, herbal, anti-inflammatory"
+    }
+  ],
   "parsley": {
     "pixabay": "https://pixabay.com/photos/coriander-garlic-parsley-vegetable-10262212/",
     "user": "kumarsu6745_"
   },
-  "mint": {
-    "pixabay": "https://pixabay.com/photos/cake-chocolate-slice-piece-2818729/",
-    "user": "No-longer-here"
-  },
-  "olive": {
-    "pixabay": "https://pixabay.com/photos/lamb-flesh-rack-of-lamb-food-3032042/",
-    "user": "SnaXXy"
-  },
-  "lemon": {
-    "pixabay": "https://pixabay.com/photos/food-fresh-fruit-lemon-lime-1239236/",
-    "user": "Shutterbug26"
-  },
-  "lime": {
-    "pixabay": "https://pixabay.com/photos/citrus-food-fresh-fruit-green-2272/",
-    "user": "PublicDomainPictures"
-  },
-  "red-apple": {
-    "pixabay": "https://pixabay.com/photos/apple-red-fruit-food-fresh-ripe-1834639/",
-    "user": "Pexels"
-  },
-  "green-apple": {
-    "pixabay": "https://pixabay.com/photos/apple-food-fresh-fruit-green-1239300/",
-    "user": "Shutterbug26"
-  },
-  "banana": {
-    "pixabay": "https://pixabay.com/photos/lifestyle-change-banana-diet-1430599/",
-    "user": "AS_Photography"
-  },
-  "orange": {
-    "pixabay": "https://pixabay.com/photos/fruit-food-citrus-pomelo-15408/",
-    "user": "PublicDomainPictures"
-  },
-  "mandarin": {
-    "pixabay": "https://pixabay.com/photos/tangerine-peel-cleaned-cloves-5324176/",
-    "user": "ds_30"
-  },
-  "grapes": {
-    "pixabay": "https://pixabay.com/photos/grapes-bunch-fruits-viticulture-2032838/",
-    "user": "stevepb"
-  },
-  "watermelon": {
-    "pixabay": "https://pixabay.com/photos/apple-colorful-dessert-diet-food-16890/",
-    "user": "PublicDomainPictures"
-  },
+  "mint": [
+    {
+      "pixabay": "https://pixabay.com/photos/mint-food-tea-green-2806239/",
+      "tags": "mint, food, tea, green, mint, mint, mint, mint, mint"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/lemon-mint-healthy-food-leaf-3184253/",
+      "tags": "lemon, mint, healthy, food, leaf, health, nature, fruit, freshness, color, tropical, refreshment, bright, diet, closeup, delicious, fresh, vegetarian, raw, dieting, eating, organic, vegan, natural, detox, vitamin, white, drop, studio, one, white background, isolated, lemon, lemon, lemon, lemon, lemon, mint"
+    }
+  ],
+  "olive": [],
+  "lemon": [
+    {
+      "pixabay": "https://pixabay.com/photos/lemon-mint-ginger-food-healthy-3184267/",
+      "tags": "lemon, mint, ginger, food, healthy, desktop, diet, eating, fresh, organic, natural, nutrition, fruit, raw, nature, vegan, white, freshness, vitamin, mix, slice, color, mixed, group, isolated, ginger, ginger, ginger, ginger, ginger"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/lemon-slice-slices-sliced-yellow-2014/",
+      "tags": "lemon, slice, slices, sliced, yellow, sour, fruit, food, fresh, lemon, lemon, lemon, lemon, lemon"
+    }
+  ],
+  "lime": [
+    {
+      "pixabay": "https://pixabay.com/photos/lime-green-lemon-citrus-food-3426572/",
+      "tags": "lime, green, lemon, citrus, food, fruit, diet, vegan, raw, juicy, organic, fresh, lime, lime, lime, lime, lime, citrus"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/lime-fruit-sour-green-citrus-food-631387/",
+      "tags": "lime, fruit, sour, green, citrus, food, lime, lime, lime, lime, lime"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/sliced-lime-fruit-lime-slice-667553/",
+      "tags": "sliced lime, fruit, lime, slice, citrus, food, fresh, green, natural, freshness, nature, sliced, lime, lime, lime, lime, lime"
+    }
+  ],
+  "red-apple": [
+    {
+      "pixabay": "https://pixabay.com/photos/apple-red-fruit-food-fresh-ripe-1834639/",
+      "tags": "apple, red, fruit, food, fresh, ripe, sweet, produce, organic, isolated, single, single apple, apple, apple, apple, apple, apple"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/nice-apples-green-eating-healthy-214170/",
+      "tags": "nice apples, green, eating healthy, healthy food"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/apple-apples-fruit-fruits-1868638/",
+      "tags": "apple, apples, fruit, fruits, apple, apple, apple, apple, apple"
+    }
+  ],
+  "green-apple": [
+    {
+      "pixabay": "https://pixabay.com/photos/apple-food-fresh-fruit-green-1239300/",
+      "tags": "apple, food, fresh, fruit, green, healthy, juicy, natural, nutritious, vitamin, sweet, edible, green apple, green apple, green apple, green apple, green apple, green apple"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/nice-apples-green-eating-healthy-214170/",
+      "tags": "nice apples, green, eating healthy, healthy food"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/apple-green-apple-fruit-2121296/",
+      "tags": "apple, green apple, fruit, apple, green apple, green apple, green apple, green apple, green apple"
+    }
+  ],
+  "banana": [
+    {
+      "pixabay": "https://pixabay.com/photos/banana-minimum-fruit-tropical-2449019/",
+      "tags": "banana, minimum, fruit, tropical, honduras, tropical fruit, yellow, banana, banana, banana, banana, banana"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/bananas-fruit-yummy-cute-yellow-3117509/",
+      "tags": "bananas, fruit, yummy, cute, yellow, vitamins, food, nature, ripe, fruity, bananas, bananas, bananas, bananas, bananas"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/banana-good-food-healthy-fruit-1949166/",
+      "tags": "banana, good food, healthy, fruit, yellow, white background, banana, banana, banana, banana, banana"
+    }
+  ],
+  "orange": [
+    {
+      "pixabay": "https://pixabay.com/photos/oranges-fruit-vitamins-428073/",
+      "tags": "oranges, fruit, vitamins, healthy eating, half, orange, fresh, succulence, southern fruit, oranges, oranges, orange, orange, orange, orange, orange"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/oranges-mandarins-clementines-602271/",
+      "tags": "oranges, nature, mandarins, clementines, citrus fruit, orange, fruit, leaves, healthy, vitamins, nourishment, yummy, fruity"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/orange-fruit-vitamins-428070/",
+      "tags": "orange, fruit, vitamins, healthy eating, lemon, half, lemon, lemon, lemon, lemon, lemon"
+    }
+  ],
+  "mandarin": [
+    {
+      "pixabay": "https://pixabay.com/photos/mandarins-tropical-fruits-vitamins-3970752/",
+      "tags": "mandarins, tropical fruits, vitamins, healthy, fruit, citrus fruits, clementines, nature, fresh, fruity, yummy, vitaminhaltig, cute, juicy, carve, leaves, food, bio"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/tangerine-peel-cleaned-cloves-5324176/",
+      "tags": "tangerine, peel, cleaned, full hd wallpaper, cloves, 4k wallpaper, wallpaper 4k, cool backgrounds, citrus, vitamin veetariansky, fruit, free wallpaper, orange, sweet, juicy, laptop wallpaper, ripe, wallpaper hd, mac wallpaper, beautiful wallpaper, fresh, food, background, white, mandarin, healthy, free background, desktop backgrounds, windows wallpaper, isolated, diet, 4k wallpaper 1920x1080, tropical, segment, vitamin, natural, hd wallpaper, organic, slice"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/citrus-clementine-food-fresh-fruit-2393/",
+      "tags": "citrus, clementine, food, fresh, fruit, healthy, isolated, juicy, leaf, nature, mandarin, orange, ripe, single, sweet, tropical, vitamin"
+    }
+  ],
+  "grapes": [
+    {
+      "pixabay": "https://pixabay.com/photos/grapes-bunch-fruits-viticulture-2032838/",
+      "tags": "grapes, bunch, fruits, viticulture, sweet, ripe, purple, vine, juicy, cluster, healthy, vitamins, food, harvest, produce, organic, isolated, close up, food photography, fruits, fruits, food, food, food, food, food"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/grape-fruit-food-white-background-2167640/",
+      "tags": "grape, fruit, food, white background, delicious, healthy food"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/grapes-fruit-food-white-grapes-6118852/",
+      "tags": "grapes, fruit, food, white grapes, bunch, produce, harvest, organic, bunch of grapes"
+    }
+  ],
+  "watermelon": [
+    {
+      "pixabay": "https://pixabay.com/photos/watermelon-illusion-paint-715608/",
+      "tags": "watermelon, illusion, paint, watermelon, watermelon, watermelon, watermelon, watermelon"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/watermelon-slices-food-cut-juicy-5083173/",
+      "tags": "watermelon, slices, cool backgrounds, wallpaper 4k, free wallpaper, nature, food, cut, juicy, windows wallpaper, wallpaper hd, summer, creative, background, hd wallpaper, beautiful wallpaper, sweet, free background, desktop backgrounds, 4k wallpaper, wallpaper, mac wallpaper, laptop wallpaper, fresh, 4k wallpaper 1920x1080, full hd wallpaper, fruit"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/food-fruit-healthy-food-pineapple-1866882/",
+      "tags": "food, fruit, healthy food, pineapple, tropical fruit, watermelon, pineapple, pineapple, watermelon, watermelon, watermelon, watermelon, watermelon"
+    }
+  ],
   "melon": {
     "pixabay": "https://pixabay.com/photos/christmas-bauble-red-ball-15738/",
     "user": "PublicDomainPictures"
   },
-  "strawberry": {
-    "pixabay": "https://pixabay.com/photos/strawberry-cherry-berry-harvest-2022296/",
-    "user": "Larisa-K"
-  },
-  "cherries": {
-    "pixabay": "https://pixabay.com/photos/berries-fruits-food-blackberry-1239429/",
-    "user": "Shutterbug26"
-  },
-  "peach": {
-    "pixabay": "https://pixabay.com/photos/food-fresh-fruit-isolated-leaf-2279/",
-    "user": "PublicDomainPictures"
-  },
-  "pear": {
-    "pixabay": "https://pixabay.com/photos/food-fresh-fruit-green-isolated-2280/",
-    "user": "PublicDomainPictures"
-  },
-  "pineapple": {
-    "pixabay": "https://pixabay.com/photos/pineapple-fruit-tropical-vitamins-5108775/",
-    "user": "WebTechExperts"
-  },
-  "mango": {
-    "pixabay": "https://pixabay.com/photos/food-fresh-fruit-good-green-1239241/",
-    "user": "Shutterbug26"
-  },
-  "kiwi": {
-    "pixabay": "https://pixabay.com/photos/kiwi-isolated-white-background-5074377/",
-    "user": "MockupGraphics"
-  },
-  "avocado": {
-    "pixabay": "https://pixabay.com/photos/avocado-salad-fresh-food-3210885/",
-    "user": "stevepb"
-  },
-  "coconut": {
-    "pixabay": "https://pixabay.com/photos/cake-pastry-sweet-sugar-unhealthy-2201880/",
-    "user": "WikimediaImages"
-  },
-  "blueberries": {
-    "pixabay": "https://pixabay.com/photos/berry-blue-blueberry-food-fresh-2271/",
-    "user": "PublicDomainPictures"
-  }
+  "strawberry": [
+    {
+      "pixabay": "https://pixabay.com/photos/strawberry-fruit-yummy-red-cute-272810/",
+      "tags": "strawberry, fruit, yummy, red, cute, vitamins, healthy, collecting nut fruit, strawberry fruit, food, strawberry, strawberry, strawberry, strawberry, strawberry"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/strawberries-cute-red-yummy-ripe-272812/",
+      "tags": "strawberries, cute, red, yummy, ripe, fruity, fruit, strawberry, vitamins, healthy, collecting nut fruit, strawberry fruit, food, strawberries, strawberries, strawberry, strawberry, strawberry, strawberry, strawberry"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/strawberry-berry-fruit-food-fresh-1238295/",
+      "tags": "strawberry, berry, fruit, food, fresh, healthy, ripe, organic, sweet, produce, harvest, red, close up, strawberry, strawberry, strawberry, strawberry, strawberry"
+    }
+  ],
+  "cherries": [
+    {
+      "pixabay": "https://pixabay.com/photos/cherry-sweet-cherry-bird-cherry-3480616/",
+      "tags": "cherry, sweet cherry, bird cherry, prunus avium, stalk, connected, united, fruit, stone fruit, pome fruit, healthy, vitamins, cherry, cherry, cherry, cherry, cherry"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/cherry-fruit-delicious-1128285/",
+      "tags": "cherry, fruit, delicious, cherry, cherry, cherry, cherry, cherry"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/cherries-fruits-food-fresh-healthy-3074284/",
+      "tags": "cherries, fruits, food, fresh, healthy, ripe, organic, sweet, produce, harvest, vitamins, food photography, cherries, cherries, cherries, cherries, cherries"
+    }
+  ],
+  "peach": [
+    {
+      "pixabay": "https://pixabay.com/photos/peach-rare-easter-floral-spring-5363812/",
+      "tags": "peach, rare, nature, easter, floral, spring, tender, egg, cardboard, white, strange, weird, odd, dictionary, puzzle, carton, paper, package, box, packaging, coffee, brown, empty"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/food-fresh-fruit-isolated-leaf-2279/",
+      "tags": "food, fresh, fruit, nature, isolated, leaf, nectarine, organic, peach, red, ripe, vitamin"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/food-fresh-fruit-isolated-leaf-2278/",
+      "tags": "food, nature, fresh, fruit, isolated, leaf, nectarine, organic, peach, red, ripe, vitamin"
+    }
+  ],
+  "pear": [
+    {
+      "pixabay": "https://pixabay.com/photos/pears-bio-red-bartlett-1665357/",
+      "tags": "pears, bio, red bartlett, pyrus communis, williams christ, three, trio, pears, pears, pears, red bartlett, red bartlett, pyrus communis, pyrus communis, three, trio, trio, trio, trio, trio"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/pear-bosc-bosc-pear-fruit-healthy-1798849/",
+      "tags": "pear, bosc, bosc pear, fruit, healthy, food, ripe, nutritious, produce, agriculture, pear, pear, pear, pear, pear, bosc pear, bosc pear"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/food-fresh-fruit-green-isolated-2280/",
+      "tags": "food, fresh, fruit, green, isolated, organic, pear, raw, ripe, pear, pear, pear, pear, pear"
+    }
+  ],
+  "pineapple": [
+    {
+      "pixabay": "https://pixabay.com/photos/pineapple-fruit-tropical-vitamins-5108775/",
+      "tags": "pineapple, fruit, tropical, vitamins, healthy, organic, isolated, pineapple, pineapple, pineapple, pineapple, pineapple"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/pineapple-nature-isolated-sheet-3196864/",
+      "tags": "pineapple, nature, isolated, sheet, food, desktop background, tropical, fruit, close up, healthy, vitamins, fruits, exotic fruits, sweet, macro, tasty, pineapple, pineapple, pineapple, pineapple, pineapple"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/pineapple-fruit-tropical-isolated-252468/",
+      "tags": "pineapple, fruit, tropical, isolated, pineapple, pineapple, pineapple, pineapple, pineapple"
+    }
+  ],
+  "mango": [
+    {
+      "pixabay": "https://pixabay.com/photos/mango-abstract-shape-flat-shadows-9564844/",
+      "tags": "mango, abstract, shape, flat, shadows, bold, fruit, tropical, sweet, delicious, organic, fresh, design, modern, stylized, simple, minimal, isolated, nature, bright, summer, freshness"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/mango-fruit-food-896179/",
+      "tags": "mango, fruit, food, mango, mango, mango, mango, mango"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/mango-fruit-food-yellow-rippen-10171700/",
+      "tags": "mango, fruit, food, yellow, rippen, fresh, organic, tender, ai generated"
+    }
+  ],
+  "kiwi": [
+    {
+      "pixabay": "https://pixabay.com/photos/kiwi-grapes-fruit-green-burgundy-5064593/",
+      "tags": "kiwi, grapes, fruit, green, burgundy, food, white background"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/kiwi-fruit-nature-food-5324254/",
+      "tags": "kiwi, fruit, nature, food, white background, text space, vegetarian, vegan, mature, ripe, health"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/kiwi-fruit-vitamins-healthy-eating-428081/",
+      "tags": "kiwi, fruit, vitamins, healthy eating, half, green, fresh, succulence, southern fruit, kiwi, kiwi, kiwi, kiwi, kiwi"
+    }
+  ],
+  "avocado": [
+    {
+      "pixabay": "https://pixabay.com/photos/avocados-ingredient-healthy-vegan-5388669/",
+      "tags": "avocados, ingredient, healthy, vegan, nutrition, organic, raw, isolated, avocados, avocados, avocados, avocados, avocados"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/avocado-green-vitamin-supermarket-3709935/",
+      "tags": "avocado, green, vitamin, supermarket, core, produce, organic, food, fruit, diet, delicious, fresh, healthy, nutrition, natural, kitchen, calories, feeder, health, vegetable, slimming, vegan, avocado, avocado, avocado, avocado, avocado"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/avocado-cut-diet-food-fresh-fruit-16041/",
+      "tags": "avocado, cut, diet, food, fresh, fruit, green, half, healthy, isolated, nutrition, raw, ripe, seed, tropical, vegetable, vegetarian, avocado, avocado, avocado, avocado, avocado"
+    }
+  ],
+  "coconut": [
+    {
+      "pixabay": "https://pixabay.com/photos/coconut-food-healthy-coco-nut-789886/",
+      "tags": "coconut, food, healthy, coco, nut, fresh, milk, nutrition, exotic, brown, shell, diet, vegetarian, eating, freshness, raw, hard, hairy, isolated, coconut, coconut, coco, coco, coco, coco, coco"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/coconut-kiwi-fruit-vitamin-slice-1622292/",
+      "tags": "coconut, kiwi, fruit, vitamin, slice, green, vegetale, foods, tasty, photoshop, handling, mutation, fun, coconut, coconut, coconut, coconut, coconut, photoshop, mutation, mutation"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/cocosboll-coconut-chocolate-617426/",
+      "tags": "cocosboll, coconut, chocolate, egg white"
+    }
+  ],
+  "blueberries": [
+    {
+      "pixabay": "https://pixabay.com/photos/blueberries-blueberry-berry-fruit-3718900/",
+      "tags": "blueberries, blueberry, berry, fruit, summer fruits, blueberries, blueberries, blueberries, blueberry, blueberry, blueberry, blueberry, blueberry"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/blueberry-blueberries-fruit-food-873785/",
+      "tags": "blueberry, blueberries, fruit, food, berry, berries, superfood, blueberry, blueberry, blueberry, blueberry, blueberry, blueberries, blueberries"
+    },
+    {
+      "pixabay": "https://pixabay.com/photos/blueberry-fruit-food-berry-health-625265/",
+      "tags": "blueberry, fruit, food, berry, health, blueberry, blueberry, blueberry, blueberry, blueberry"
+    }
+  ]
 }

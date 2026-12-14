@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>أسعار الخضار</title>
+<style>
+  @font-face { font-family:"Cairo"; font-weight:600; src:url(fonts/cairo-arabic-600-normal.woff2) format("woff2"); unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF; }
+  @font-face { font-family:"Cairo"; font-weight:700; src:url(fonts/cairo-arabic-700-normal.woff2) format("woff2"); unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF; }
+  @font-face { font-family:"Cairo"; font-weight:800; src:url(fonts/cairo-arabic-800-normal.woff2) format("woff2"); unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF; }
+  @font-face { font-family:"Cairo"; font-weight:900; src:url(fonts/cairo-arabic-900-normal.woff2) format("woff2"); unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF; }
+  @font-face { font-family:"Cairo"; font-weight:600; src:url(fonts/cairo-latin-600-normal.woff2) format("woff2"); unicode-range:U+0000-00FF; }
+  @font-face { font-family:"Cairo"; font-weight:700; src:url(fonts/cairo-latin-700-normal.woff2) format("woff2"); unicode-range:U+0000-00FF; }
+  @font-face { font-family:"Cairo"; font-weight:800; src:url(fonts/cairo-latin-800-normal.woff2) format("woff2"); unicode-range:U+0000-00FF; }
+  @font-face { font-family:"Cairo"; font-weight:900; src:url(fonts/cairo-latin-900-normal.woff2) format("woff2"); unicode-range:U+0000-00FF; }
+  :root { --g:#1f8a4c; --g2:#e8f5ec; --ink:#1d2a22; --mut:#6b7a70; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Cairo", system-ui, sans-serif; font-weight:600; background:#f4f7f5; color:var(--ink); }
+  header { background:var(--g); color:#fff; padding:12px 16px; font-size:20px; font-weight:800; position:sticky; top:0; z-index:5; }
+  header small { display:block; font-weight:600; font-size:12px; opacity:.85; }
+  main { padding:12px; max-width:560px; margin:auto; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
+  label { font-size:12px; color:var(--mut); display:block; margin:8px 0 3px; }
+  input, select { width:100%; font-size:15px; padding:10px; border:1px solid #d6e0da; border-radius:10px; background:#fff; color:var(--ink); font-family:inherit; font-weight:600; }
+  .row { display:grid; grid-template-columns: 1.7fr 1fr 1fr 42px 38px; gap:6px; margin-bottom:8px; align-items:center; }
+  .row input { text-align:center; }
+  .ico { border:none; border-radius:10px; height:44px; font-size:18px; padding:0; background:#eef3f0; background-size:cover; background-position:center; }
+  .del { background:#fde8e8; color:#c0392b; font-size:20px; }
+  .btn { width:100%; border:none; border-radius:12px; padding:13px; font-size:16px; font-weight:800; font-family:inherit; }
+  .add { background:var(--g2); color:var(--g); }
+  .share { background:#1877f2; color:#fff; margin-bottom:8px; }
+  .save { background:var(--g); color:#fff; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { flex:1; min-width:70px; height:42px; border-radius:10px; border:3px solid transparent; font-family:inherit; font-weight:800; font-size:13px; }
+  .chip.on { border-color:var(--ink); }
+  .logo { display:flex; gap:10px; align-items:center; }
+  .logo .ico { width:64px; height:64px; flex:none; font-size:12px; color:var(--mut); background-size:contain; background-repeat:no-repeat; }
+  canvas { width:100%; border-radius:12px; display:block; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .hint { font-size:12px; color:var(--mut); margin-top:6px; text-align:center; }
+</style>
+</head>
+<body>
+<header>أسعار الخضار والفواكه<small>اختر الصنف واكتب السعر — والتصميم جاهز للنشر</small></header>
+<main>
+  <div class="card">
+    <h3>بيانات المحل</h3>
+    <div class="logo">
+      <button class="ico" id="logoBtn">الشعار</button>
+      <div style="flex:1"><label style="margin-top:0">اسم المحل</label><input id="shop" placeholder="مثلاً: خضار أبو يوسف"></div>
+    </div>
+    <div class="two">
+      <div><label>رقم الطلب/التوصيل</label><input id="phone" inputmode="tel" placeholder="07XXXXXXXX"></div>
+      <div><label>العملة</label>
+        <select id="cur"><option>د.أ</option><option>ر.س</option><option>ج.م</option><option>د.إ</option><option>ر.ق</option><option>$</option></select></div>
+    </div>
+    <label>العنوان / الفروع (اختياري)</label><input id="addr" placeholder="مثلاً: عمّان - شارع الجامعة">
+    <div class="two">
+      <div><label>نص الشارة</label><input id="badge" value="عرض اليوم"></div>
+      <div><label>عنوان القائمة</label><input id="title" value="أسعار اليوم"></div>
+    </div>
+    <label>الألوان</label>
+    <div class="chips" id="themes"></div>
+  </div>
+
+  <div class="card">
+    <h3>الأصناف</h3>
+    <div class="row" style="font-size:12px;color:var(--mut)"><span>الصنف</span><span>السعر</span><span>الوحدة</span><span>صورة</span><span></span></div>
+    <div id="rows"></div>
+    <button class="btn add" id="addRow">+ إضافة صنف</button>
+    <div class="hint">📷 صوّر الصنف من محلك ليظهر بصورته الحقيقية (اختياري)</div>
+  </div>
+
+  <div class="card">
+    <h3>التصميم</h3>
+    <canvas id="cv" width="1080" height="1080"></canvas>
+    <div style="height:12px"></div>
+    <button class="btn share" id="shareBtn">مشاركة على فيسبوك</button>
+    <button class="btn save" id="saveBtn">حفظ في الصور</button>
+    <div class="hint">صنف واحد = بوست عرض مربّع • أكثر من صنف = قائمة أسعار</div>
+  </div>
+</main>
+<input type="file" id="picker" accept="image/*" style="display:none">
+
+<script src="items.js"></script>
+<script>
+const UNITS = ["كيلو","حبة","ربطة","صندوق","كرتونة"];
+const UNIT_DEF = { "كيلو":"الكيلو","حبة":"الحبة","ربطة":"الربطة","صندوق":"الصندوق","كرتونة":"الكرتونة" };
+const CUR_WORD = { "د.أ":"دينار","ر.س":"ريال","ج.م":"جنيه","د.إ":"درهم","ر.ق":"ريال","$":"دولار" };
+const THEMES = [
+  { name:"أخضر",  main:"#5aa83c", light:"#a9d98f", deep:"#2e6b1f", tag:"#d32f2f", tagDeep:"#9a1c1c", bg:"#fbf7ef" },
+  { name:"برتقالي", main:"#f08a24", light:"#ffc98f", deep:"#a24d00", tag:"#2e7d32", tagDeep:"#1b5e20", bg:"#fff8ef" },
+  { name:"أحمر",  main:"#d84343", light:"#f5a3a3", deep:"#8e1d1d", tag:"#1f6f43", tagDeep:"#124a2b", bg:"#fff6f3" },
+  { name:"كحلي",  main:"#2f5d8c", light:"#9cc0e6", deep:"#173452", tag:"#e53935", tagDeep:"#a31f1c", bg:"#f5f8fc" }
+];
+const FONT = '"Cairo", system-ui, sans-serif';
+const $ = id => document.getElementById(id);
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+};
+const idb = (() => {
+  let dbp = null, mem = {};
+  try {
+    dbp = new Promise((res, rej) => { const r = indexedDB.open("khodar", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = rej; });
+  } catch(e) { dbp = null; }
+  return {
+    async get(k) { if (!dbp) return mem[k]; try { const db = await dbp; return await new Promise(res => { const q = db.transaction("img").objectStore("img").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch(e) { return mem[k]; } },
+    async set(k, v) { mem[k] = v; if (!dbp) return; try { const db = await dbp; db.transaction("img", "readwrite").objectStore("img").put(v, k); } catch(e) {} },
+    async del(k) { delete mem[k]; if (!dbp) return; try { const db = await dbp; db.transaction("img", "readwrite").objectStore("img").delete(k); } catch(e) {} }
+  };
+})();
+
+let state = Object.assign({
+  shop:"", phone:"", addr:"", cur:"د.أ", title:"أسعار اليوم", badge:"عرض اليوم", theme:0,
+  rows:[{item:"كيوي", price:"1.99", unit:"كيلو"}]
+}, store.get("khodar2", {}));
+
+/* ---------- images ---------- */
+const imgCache = {};     // key -> HTMLImageElement
+const photos = {};       // item name -> dataURL (user photo)
+let logoImg = null;
+function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+async function svgImg(item) {
+  const f = ITEMS.find(x => x[0] === item); const key = f ? f[1] : "leafy-green";
+  if (!imgCache["svg:" + key]) imgCache["svg:" + key] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVGS[key]));
+  return imgCache["svg:" + key];
+}
+async function productImg(item) {
+  if (photos[item]) {
+    if (!imgCache["ph:" + item]) imgCache["ph:" + item] = await loadImg(photos[item]);
+    return { img: imgCache["ph:" + item], photo: true };
+  }
+  return { img: await svgImg(item), photo: false };
+}
+function pickImage(maxSide, fmt) {
+  return new Promise(res => {
+    const p = $("picker"); p.value = "";
+    p.onchange = () => {
+      const f = p.files && p.files[0]; if (!f) return res(null);
+      const r = new FileReader();
+      r.onload = async () => {
+        const im = await loadImg(r.result); if (!im) return res(null);
+        const s = Math.min(1, maxSide / Math.max(im.width, im.height));
+        const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL(fmt, 0.9));
+      };
+      r.readAsDataURL(f);
+    };
+    p.click();
+  });
+}
+
+/* ---------- form ---------- */
+function save() { store.set("khodar2", state); draw(); }
+function renderThemes() {
+  $("themes").innerHTML = "";
+  THEMES.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (i === state.theme ? " on" : "");
+    b.style.background = `linear-gradient(135deg, ${t.main} 0 60%, ${t.tag} 60%)`; b.style.color = "#fff"; b.textContent = t.name;
+    b.onclick = () => { state.theme = i; renderThemes(); save(); };
+    $("themes").appendChild(b);
+  });
+}
+function renderRows() {
+  const box = $("rows"); box.innerHTML = "";
+  state.rows.forEach((r, i) => {
+    const d = document.createElement("div"); d.className = "row";
+    const sel = document.createElement("select");
+    ITEMS.forEach(([n]) => { const o = document.createElement("option"); o.textContent = n; sel.appendChild(o); });
+    sel.value = r.item; sel.onchange = () => { r.item = sel.value; renderRows(); save(); };
+    const pr = document.createElement("input"); pr.inputMode = "decimal"; pr.value = r.price; pr.placeholder = "0.00";
+    pr.oninput = () => { r.price = pr.value; save(); };
+    const un = document.createElement("select");
+    UNITS.forEach(u => { const o = document.createElement("option"); o.textContent = u; un.appendChild(o); });
+    un.value = r.unit; un.onchange = () => { r.unit = un.value; save(); };
+    const ph = document.createElement("button"); ph.className = "ico";
+    if (photos[r.item]) ph.style.backgroundImage = `url("${photos[r.item]}")`; else ph.textContent = "📷";
+    ph.onclick = async () => {
+      if (photos[r.item] && confirm("حذف صورة " + r.item + " والرجوع للرسمة؟\n(إلغاء = اختيار صورة جديدة)")) { delete photos[r.item]; delete imgCache["ph:" + r.item]; await idb.del("ph:" + r.item); renderRows(); draw(); return; }
+      const u = await pickImage(1000, "image/jpeg"); if (!u) return;
+      photos[r.item] = u; delete imgCache["ph:" + r.item]; await idb.set("ph:" + r.item, u); renderRows(); draw();
+    };
+    const del = document.createElement("button"); del.className = "ico del"; del.textContent = "×";
+    del.onclick = () => { state.rows.splice(i, 1); renderRows(); save(); };
+    d.append(sel, pr, un, ph, del); box.appendChild(d);
+  });
+  $("addRow").style.display = state.rows.length >= 6 ? "none" : "block";
+}
+
+/* ---------- drawing helpers ---------- */
+function fmtPrice(p) { const n = parseFloat(String(p).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",", ".")); return isNaN(n) ? "—" : (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function font(w, s) { return `${w} ${s}px ${FONT}`; }
+function fit(ctx, text, maxW, size, w) { let s = size; ctx.font = font(w, s); while (ctx.measureText(text).width > maxW && s > 18) { s -= 2; ctx.font = font(w, s); } return s; }
+function rand(seed) { let x = seed; return () => (x = (x * 16807) % 2147483647) / 2147483647; }
+
+function background(ctx, W, H, t) {
+  ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+  const r = rand(7), cols = [t.main, t.tag, "#f2c230", t.light];
+  for (let i = 0; i < 70; i++) {
+    ctx.save(); ctx.translate(r()*W, r()*H); ctx.rotate(r()*6.28); ctx.globalAlpha = .12 + r()*.12;
+    ctx.fillStyle = cols[i % 4]; ctx.fillRect(-9, -4, 18 + r()*10, 8); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function waves(ctx, W, y, t) {
+  const band = (yo, h, col, a) => {
+    ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(-20, y + yo + 120);
+    ctx.bezierCurveTo(W*.3, y + yo - 40, W*.6, y + yo + 220, W + 20, y + yo - 60);
+    ctx.lineTo(W + 20, y + yo - 60 + h);
+    ctx.bezierCurveTo(W*.6, y + yo + 220 + h, W*.3, y + yo - 40 + h, -20, y + yo + 120 + h);
+    ctx.closePath(); ctx.fill();
+  };
+  band(0, 46, t.light, .9); band(80, 34, t.main, .75); band(-70, 18, t.light, .6);
+  ctx.globalAlpha = 1;
+}
+function burst(ctx, cx, cy, R, text, t) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.18);
+  ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  ctx.fillStyle = t.tag; ctx.beginPath();
+  const n = 18;
+  for (let i = 0; i < n*2; i++) { const a = i * Math.PI / n, rr2 = i % 2 ? R*.78 : R; ctx.lineTo(Math.cos(a)*rr2*1.25, Math.sin(a)*rr2); }
+  ctx.closePath(); ctx.fill(); ctx.shadowColor = "transparent";
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  fit(ctx, text, R*1.9, R*.5, 900); ctx.fillText(text, 0, 4);
+  ctx.restore();
+}
+function drawProduct(ctx, p, cx, cy, size, t) {
+  if (!p.img) return;
+  if (!p.photo) {
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24;
+    ctx.drawImage(p.img, cx - size/2, cy - size/2, size, size); ctx.restore(); return;
+  }
+  const r = size / 2;
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, r + 16, 0, 7); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  const im = p.img, s = Math.max(size / im.width, size / im.height);
+  ctx.drawImage(im, cx - im.width*s/2, cy - im.height*s/2, im.width*s, im.height*s); ctx.restore();
+  ctx.strokeStyle = t.main; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, r + 16, 0, 7); ctx.stroke();
+}
+// vertical ribbon price tag (notched bottom, stitched border)
+function priceTag(ctx, x, y, w, h, price, cur, unit, t) {
+  const notch = h * .1;
+  const path = () => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w/2, y + h - notch); ctx.lineTo(x, y + h); ctx.closePath(); };
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+  const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, t.tag); g.addColorStop(1, t.tagDeep);
+  ctx.fillStyle = g; path(); ctx.fill(); ctx.restore();
+  // folded top
+  ctx.fillStyle = t.tagDeep; ctx.beginPath(); ctx.moveTo(x + w, y); ctx.lineTo(x + w + 18, y + 18); ctx.lineTo(x + w, y + 18); ctx.fill();
+  // stitches
+  const m = 14; ctx.save(); ctx.setLineDash([12, 9]); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + w - m, y + m); ctx.lineTo(x + w - m, y + h - m*1.6); ctx.lineTo(x + w/2, y + h - notch - m*.9); ctx.lineTo(x + m, y + h - m*1.6); ctx.closePath(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const pr = fmtPrice(price);
+  fit(ctx, pr, w - 44, h * .34, 900); ctx.fillText(pr, x + w/2, y + h * .27);
+  ctx.font = font(700, h * .12); ctx.fillText(CUR_WORD[cur] || cur, x + w/2, y + h * .47);
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x + 30, y + h * .57, w - 60, 3);
+  ctx.fillStyle = "#fff"; fit(ctx, UNIT_DEF[unit] || unit, w - 50, h * .15, 900); ctx.fillText(UNIT_DEF[unit] || unit, x + w/2, y + h * .71);
+}
+function priceBox(ctx, x, y, w, h, price, cur, unit, t) {
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.2)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+  const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, t.tag); g.addColorStop(1, t.tagDeep);
+  ctx.fillStyle = g; rr(ctx, x, y, w, h, 18); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.setLineDash([10, 7]); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2.5; rr(ctx, x + 8, y + 8, w - 16, h - 16, 12); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const pr = fmtPrice(price); fit(ctx, pr, w - 40, h * .5, 900); ctx.fillText(pr, x + w/2, y + h * .4);
+  const sub = (CUR_WORD[cur] || cur) + " / " + (UNIT_DEF[unit] || unit); fit(ctx, sub, w - 30, h * .2, 800); ctx.fillText(sub, x + w/2, y + h * .78);
+}
+function brand(ctx, W, t, yTop, maxW = 520) {
+  // logo or shop name at top-right
+  const shop = state.shop.trim() || "اسم المحل";
+  ctx.textBaseline = "middle"; ctx.textAlign = "right";
+  if (logoImg) {
+    const h = 130, w = Math.min(Math.min(320, maxW), logoImg.width * h / logoImg.height);
+    ctx.drawImage(logoImg, W - 60 - w, yTop, w, h);
+    if (state.shop.trim()) { ctx.fillStyle = t.deep; fit(ctx, shop, 380, 40, 800); ctx.fillText(shop, W - 60, yTop + h + 30); }
+  } else {
+    ctx.fillStyle = t.deep; fit(ctx, shop, maxW, 64, 900); ctx.fillText(shop, W - 60, yTop + 60);
+    const sw = Math.min(maxW, ctx.measureText(shop).width); ctx.fillStyle = t.main; ctx.fillRect(W - 60 - sw, yTop + 108, sw, 8);
+  }
+}
+function footer(ctx, W, H, t) {
+  const lines = [];
+  if (state.addr.trim()) lines.push("📍 " + state.addr.trim());
+  if (state.phone.trim()) lines.push("📞 للطلب والتوصيل: " + state.phone.trim());
+  if (!lines.length) return 0;
+  const h = 34 + lines.length * 46, w = W - 260, x = 130, y = H - h - 26;
+  ctx.fillStyle = t.light; rr(ctx, x, y, w, h, 26); ctx.fill();
+  ctx.fillStyle = t.deep; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  lines.forEach((l, i) => { fit(ctx, l, w - 60, 32, 800); ctx.fillText(l, W/2, y + 40 + i*46); });
+  return h + 26;
+}
+
+/* ---------- templates ---------- */
+let drawToken = 0;
+async function draw() {
+  const tok = ++drawToken;
+  const rows = state.rows.filter(r => r.item);
+  const prods = await Promise.all(rows.map(r => productImg(r.item)));
+  if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load(font(900, 40) , "أب1"), document.fonts.load(font(800, 40), "أب1"), document.fonts.load(font(700, 40), "أب1")]); } catch(e) {} }
+  if (tok !== drawToken) return;
+  const cv = $("cv"), t = THEMES[state.theme];
+  const single = rows.length <= 1;
+  const W = 1080, H = single ? 1080 : 1350;
+  if (cv.height !== H) cv.height = H;
+  const ctx = cv.getContext("2d"); ctx.direction = "rtl";
+  background(ctx, W, H, t);
+
+  if (single) {
+    const r = rows[0] || { item:"كيوي", price:"", unit:"كيلو" }, p = prods[0] || await productImg(r.item);
+    waves(ctx, W, 470, t);
+    brand(ctx, W, t, 50);
+    burst(ctx, 250, 150, 105, state.badge.trim() || "عرض اليوم", t);
+    const fh = footer(ctx, W, H, t);
+    drawProduct(ctx, p, W*.55, 470, p.photo ? 470 : 520, t);
+    // name
+    const nameY = H - fh - 120;
+    ctx.save(); ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(255,255,255,.9)"; ctx.shadowBlur = 0; ctx.lineWidth = 14; ctx.strokeStyle = t.bg; ctx.lineJoin = "round";
+    fit(ctx, r.item, 560, 170, 900); ctx.strokeText(r.item, W - 330, nameY); ctx.fillText(r.item, W - 330, nameY); ctx.restore();
+    priceTag(ctx, W - 300, 620, 220, 300, r.price, state.cur, r.unit, t);
+  } else {
+    // header
+    waves(ctx, W, 90, t);
+    brand(ctx, W, t, 40, 440);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = t.tag;
+    fit(ctx, state.title.trim() || "أسعار اليوم", 420, 84, 900); ctx.fillText(state.title.trim() || "أسعار اليوم", 60, 110);
+    let date = ""; try { date = new Date().toLocaleDateString("ar-JO", { weekday:"long", day:"numeric", month:"long" }); } catch(e) {}
+    ctx.fillStyle = t.deep; ctx.font = font(700, 32); ctx.fillText(date, 64, 185);
+    const fh = footer(ctx, W, H, t);
+    const top = 270, bottom = H - fh - 30, gap = 22, n = rows.length;
+    const cols = n > 3 ? 2 : 1, perCol = Math.ceil(n / cols);
+    const cw = (W - 120 - (cols - 1) * 30) / cols, ch = Math.min(cols === 1 ? 260 : 300, (bottom - top - gap * (perCol - 1)) / perCol);
+    const off = Math.max(0, ((bottom - top) - (perCol * ch + (perCol - 1) * gap)) / 2);
+    rows.forEach((r, i) => {
+      const c = Math.floor(i / perCol), k = i % perCol;
+      const x = W - 60 - (c + 1) * cw - c * 30, y = top + off + k * (ch + gap);
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.10)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = "#fff"; rr(ctx, x, y, cw, ch, 32); ctx.fill(); ctx.restore();
+      ctx.fillStyle = t.light; ctx.globalAlpha = .35; rr(ctx, x + cw - ch, y, ch, ch, 32); ctx.fill(); ctx.globalAlpha = 1;
+      drawProduct(ctx, prods[i], x + cw - ch/2, y + ch/2, ch * (prods[i].photo ? .72 : .78), t);
+      if (cols === 1) {
+        const tagW = 190, tagH = ch * .86;
+        priceTag(ctx, x + 22, y + (ch - tagH)/2 - 4, tagW, tagH, r.price, state.cur, r.unit, t);
+        ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const nx = x + 22 + tagW + (cw - ch - 22 - tagW) / 2;
+        fit(ctx, r.item, cw - ch - tagW - 50, 92, 900); ctx.fillText(r.item, nx, y + ch/2 + 4);
+      } else {
+        const lw = cw - ch - 36, lx = x + 18, cxl = lx + lw/2;
+        ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        fit(ctx, r.item, lw - 10, Math.min(64, ch * .22), 900); ctx.fillText(r.item, cxl, y + ch * .27);
+        priceBox(ctx, lx, y + ch * .45, lw, ch * .44, r.price, state.cur, r.unit, t);
+      }
+    });
+  }
+}
+
+/* ---------- actions ---------- */
+function png() { return $("cv").toDataURL("image/png"); }
+async function webShare() {
+  const blob = await (await fetch(png())).blob();
+  const file = new File([blob], "prices.png", { type:"image/png" });
+  if (navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file] }); } catch(e) {} return; }
+  download();
+}
+function download() { const a = document.createElement("a"); a.href = png(); a.download = "prices.png"; a.click(); }
+
+$("shareBtn").onclick = () => window.Android ? Android.shareImage(png()) : webShare();
+$("saveBtn").onclick = () => window.Android ? Android.saveImage(png()) : download();
+$("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = ITEMS.find(x => !used.includes(x[0])); state.rows.push({ item: nx ? nx[0] : ITEMS[0][0], price:"", unit:"كيلو" }); renderRows(); save(); };
+["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; save(); }; });
+$("logoBtn").onclick = async () => {
+  const u = await pickImage(600, "image/png"); if (!u) return;
+  await idb.set("logo", u); logoImg = await loadImg(u); showLogo(u); draw();
+};
+function showLogo(u) { const b = $("logoBtn"); b.textContent = ""; b.style.backgroundImage = `url("${u}")`; }
+
+(async () => {
+  renderThemes();
+  const lg = await idb.get("logo"); if (lg) { logoImg = await loadImg(lg); showLogo(lg); }
+  for (const [n] of ITEMS) { const p = await idb.get("ph:" + n); if (p) photos[n] = p; }
+  renderRows(); draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

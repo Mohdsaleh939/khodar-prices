@@ -1,39 +1,70 @@
 #!/usr/bin/env python3
 """
-Fetch a realistic, background-free photo for every produce item.
+Fetch a realistic, background-free photo for every produce item — and VERIFY it.
 
-Saves up to 3 different photos per item (<key>_1.png .. <key>_3.png);
-the app has a "صورة ثانية" button to switch between them.
+Why verification: Pixabay tags are written by uploaders, so "cabbage" also
+returns broccoli, "mint" returns a lemon with a mint leaf, "melon" returns a
+Christmas ball... Tags alone are not enough.
 
-Source: Pixabay API (free key from https://pixabay.com/api/docs/).
-For each item it searches "<query> isolated white background", prefers
-results whose edges are near-white (studio shots), downloads the large
-version, removes the background with rembg, trims and saves:
+Pipeline per item:
+  1. Search Pixabay ("<query> isolated white background"), filter by tags
+     and studio-like (white) edges.
+  2. Download, remove the background (rembg).
+  3. Ask an image AI model (OpenAI CLIP, runs locally on the CPU) which of
+     ALL our items (+ common junk like burgers, ornaments, drawings) the
+     cut-out looks like. Keep the photo only if OUR item wins clearly.
+  4. Save up to 3 photos: app/src/main/assets/photos/<key>_<n>.png
 
-    app/src/main/assets/photos/<key>_<n>.png
-    app/src/main/assets/photos/manifest.json   ({key: number of photos})
-    tools/photo_credits.json                    (Pixabay page per photo)
+Outputs:
+    app/src/main/assets/photos/manifest.json  ({key: number of photos})
+    tools/photo_credits.json                  (Pixabay page + id per photo)
+    tools/review.jpg                          (contact sheet of ALL photos — open it on GitHub to check)
+    tools/review.txt                          (CLIP check of every bundled photo; "??" = suspicious)
 
-Existing photos are kept (so you can replace any file by hand);
-use --force to refetch, or --only tomato,kiwi to refetch some.
+Never want a specific Pixabay photo again? Put its id in tools/photo_blocklist.json:
+    {"cabbage": [123456]}
 
-Usage:  PIXABAY_KEY=xxxx python3 tools/fetch_photos.py [--force] [--only a,b]
+Existing photos are kept; --force refetches all, --only tomato,kiwi refetches some.
+Usage:  PIXABAY_KEY=xxxx python3 tools/fetch_photos.py [--force] [--only a,b] [--check-only]
 """
 import io, json, os, sys, time, urllib.parse, urllib.request
-from PIL import Image, ImageStat
+from PIL import Image, ImageDraw, ImageStat
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.join(ROOT, "tools")
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "photos")
-QUERIES = json.load(open(os.path.join(ROOT, "tools", "photo_queries.json"), encoding="utf-8"))
-CREDITS = os.path.join(ROOT, "tools", "photo_credits.json")
+QUERIES = json.load(open(os.path.join(TOOLS, "photo_queries.json"), encoding="utf-8"))
+CREDITS = os.path.join(TOOLS, "photo_credits.json")
+BLOCK_F = os.path.join(TOOLS, "photo_blocklist.json")
 UA = {"User-Agent": "KhodarPrices/1.0"}
 VARIANTS = 3
-GENERIC = {"fruit", "cob", "root", "pod", "leaves", "red", "green", "isolated"}
+MIN_PROB = 0.45          # CLIP: our item must be top-1 AND at least this probability
+GENERIC = {"fruit", "cob", "root", "pod", "leaves", "red", "green", "isolated", "head", "bunch", "fresh", "whole"}
 BAD_TAGS = {"juice", "drink", "glass", "smoothie", "salad", "soup", "cake", "dish", "meal", "cocktail",
             "sauce", "plate", "pizza", "bread", "jam", "dessert", "pie", "wine", "beer", "woman", "man",
             "girl", "boy", "hand", "hands", "person", "people", "market", "cartoon", "illustration",
             "drawing", "flower", "tree", "plant", "field", "garden", "farm", "basket", "knife", "cooking",
-            "cooked", "fried", "baked", "grilled", "chips", "fries", "dried", "cat", "dog", "toy"}
+            "cooked", "fried", "baked", "grilled", "chips", "fries", "dried", "cat", "dog", "toy",
+            "christmas", "ornament", "burger", "hamburger", "jar", "tea", "vector", "pattern", "clipart"}
+
+# What CLIP should see for each item (English description of the real thing)
+CLIP_LABELS = {
+    "tomato": "tomatoes", "cucumber": "cucumbers", "potato": "potatoes", "sweet-potato": "sweet potatoes",
+    "onion": "onions", "garlic": "garlic bulbs", "carrot": "carrots", "eggplant": "an eggplant",
+    "bell-pepper": "bell peppers", "hot-pepper": "hot chili peppers", "zucchini": "zucchini squash",
+    "lettuce": "a head of lettuce", "cabbage": "a head of cabbage", "cauliflower": "a cauliflower",
+    "broccoli": "broccoli", "corn": "corn on the cob", "mushroom": "fresh mushrooms",
+    "peas": "green pea pods", "ginger": "ginger root", "parsley": "a bunch of parsley",
+    "mint": "fresh mint leaves", "olive": "olives", "lemon": "yellow lemons", "lime": "green limes",
+    "red-apple": "red apples", "green-apple": "green apples", "banana": "bananas", "orange": "oranges",
+    "mandarin": "mandarins", "grapes": "a bunch of grapes", "watermelon": "a watermelon",
+    "melon": "a cantaloupe melon", "strawberry": "strawberries", "cherries": "cherries",
+    "peach": "peaches", "pear": "pears", "pineapple": "a pineapple", "mango": "mangoes",
+    "kiwi": "kiwi fruit", "avocado": "avocados", "coconut": "a coconut", "blueberries": "blueberries",
+}
+# Things that are NOT produce, so junk can win instead of a wrong item
+DISTRACTORS = ["a burger", "a cake", "a christmas ornament", "a glass jar", "a drink", "a salad on a plate",
+               "a cartoon drawing", "a flower", "a papaya", "a person", "a pumpkin", "a radish"]
 
 
 def norm(w):
@@ -57,7 +88,7 @@ def required_words(query):
 def tags_ok(hit, need):
     tags = [t.strip().lower() for t in hit.get("tags", "").split(",")]
     words = {norm(w) for t in tags for w in t.split()}
-    if words & BAD_TAGS or {norm(b) for b in BAD_TAGS} & words:
+    if words & {norm(b) for b in BAD_TAGS}:
         return False, 0
     if not all(w in words for w in need):
         return False, 0
@@ -71,15 +102,11 @@ def get(url, timeout=60):
 
 
 def search(key, query):
-    params = urllib.parse.urlencode({
-        "key": key, "q": f"{query} isolated white background", "image_type": "photo",
-        "safesearch": "true", "per_page": 30, "order": "popular",
-    })
-    hits = json.loads(get("https://pixabay.com/api/?" + params)).get("hits", [])
-    if len(hits) < 5:  # fall back to a broader search
-        params = urllib.parse.urlencode({"key": key, "q": query, "image_type": "photo",
-                                         "safesearch": "true", "per_page": 30, "order": "popular"})
-        hits += json.loads(get("https://pixabay.com/api/?" + params)).get("hits", [])
+    base = {"key": key, "image_type": "photo", "safesearch": "true", "per_page": 50, "order": "popular"}
+    hits = json.loads(get("https://pixabay.com/api/?" + urllib.parse.urlencode(
+        dict(base, q=f"{query} isolated white background")))).get("hits", [])
+    if len(hits) < 10:  # fall back to a broader search
+        hits += json.loads(get("https://pixabay.com/api/?" + urllib.parse.urlencode(dict(base, q=query)))).get("hits", [])
     return hits
 
 
@@ -92,12 +119,12 @@ def edge_whiteness(img):
     return m - sd
 
 
-def pick(hits, query, n=VARIANTS):
-    """Return up to n good hits: tags must name the item, no juice/salad/people..., clean background."""
+def rank(hits, query, blocked):
+    """Candidates ordered best-first: tags must name the item, no junk tags, clean background."""
     need = required_words(query)
     scored, seen = [], set()
     for hit in hits:
-        if hit["id"] in seen:
+        if hit["id"] in seen or hit["id"] in blocked:
             continue
         seen.add(hit["id"])
         ok, bonus = tags_ok(hit, need)
@@ -110,10 +137,10 @@ def pick(hits, query, n=VARIANTS):
         ratio = hit["imageWidth"] / max(1, hit["imageHeight"])
         score = edge_whiteness(prev) + bonus + min(hit.get("likes", 0), 300) * .05 - abs(1.2 - ratio) * 20
         scored.append((score, hit))
-        if len(scored) >= 12:
+        if len(scored) >= 15:
             break
     scored.sort(key=lambda x: -x[0])
-    return [h for _, h in scored[:n]]
+    return [h for _, h in scored]
 
 
 def cutout(raw, session):
@@ -128,54 +155,150 @@ def cutout(raw, session):
     return out
 
 
-def main():
-    key = os.environ.get("PIXABAY_KEY")
-    if not key:
-        sys.exit("Set PIXABAY_KEY (free key: https://pixabay.com/api/docs/)")
-    force = "--force" in sys.argv
-    only = None
-    if "--only" in sys.argv:
-        only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
-    os.makedirs(OUT, exist_ok=True)
-    credits = json.load(open(CREDITS)) if os.path.exists(CREDITS) else {}
+# ---------------- CLIP verification ----------------
+class Verifier:
+    MODEL = "openai/clip-vit-base-patch16"
 
-    from rembg import new_session
-    session = new_session("isnet-general-use")
+    def __init__(self):
+        import torch
+        from transformers import CLIPModel, CLIPProcessor
+        self.torch = torch
+        self.model = CLIPModel.from_pretrained(self.MODEL).eval()
+        self.proc = CLIPProcessor.from_pretrained(self.MODEL)
+        self.keys = list(CLIP_LABELS) + [None] * len(DISTRACTORS)
+        texts = [f"a photo of {v}, isolated on white" for v in CLIP_LABELS.values()] + \
+                [f"a photo of {d}" for d in DISTRACTORS]
+        with torch.no_grad():
+            t = self.model.get_text_features(**self.proc(text=texts, return_tensors="pt", padding=True))
+        self.text = t / t.norm(dim=-1, keepdim=True)
+        self.names = list(CLIP_LABELS.values()) + DISTRACTORS
 
-    for pkey, query in QUERIES.items():
-        if only and pkey not in only:
-            continue
-        if os.path.exists(os.path.join(OUT, pkey + "_1.png")) and not force and not only:
-            print(f"= {pkey}: kept existing"); continue
-        try:
-            hits = pick(search(key, query), query)
-            if not hits:
-                print(f"! {pkey}: no matching photo (kept old ones)"); continue
-            for f in os.listdir(OUT):  # remove old photos of this item
-                if f == pkey + ".png" or (f.startswith(pkey + "_") and f[len(pkey) + 1:-4].isdigit()):
-                    os.remove(os.path.join(OUT, f))
-            credits[pkey] = []
-            for n, hit in enumerate(hits, 1):
-                cutout(get(hit["largeImageURL"]), session).save(os.path.join(OUT, f"{pkey}_{n}.png"))
-                credits[pkey].append({"pixabay": hit["pageURL"], "tags": hit.get("tags")})
-                print(f"+ {pkey}_{n}: {hit['tags']}  {hit['pageURL']}")
-                time.sleep(0.3)
-        except Exception as e:
-            print(f"! {pkey}: {e}")
-        time.sleep(0.7)  # stay well inside Pixabay's rate limit
+    def check(self, rgba, key):
+        """-> (ok, prob_of_key, best_name)"""
+        bg = Image.new("RGB", rgba.size, "white")
+        bg.paste(rgba, mask=rgba.getchannel("A") if rgba.mode == "RGBA" else None)
+        with self.torch.no_grad():
+            f = self.model.get_image_features(**self.proc(images=bg, return_tensors="pt"))
+            f = f / f.norm(dim=-1, keepdim=True)
+            p = (100 * f @ self.text.T).softmax(dim=-1)[0]
+        best = int(p.argmax())
+        mine = self.keys.index(key) if key in self.keys else -1
+        pk = float(p[mine]) if mine >= 0 else 0.0
+        return (best == mine and pk >= MIN_PROB), pk, self.names[best]
 
-    for f in os.listdir(OUT):  # migrate any old single "<key>.png" to "<key>_1.png"
-        if f.endswith(".png") and f[:-4] in QUERIES and not os.path.exists(os.path.join(OUT, f[:-4] + "_1.png")):
-            os.rename(os.path.join(OUT, f), os.path.join(OUT, f[:-4] + "_1.png"))
+
+# ---------------- review outputs ----------------
+def bundled_files():
     have = {}
-    for f in os.listdir(OUT):
+    for f in sorted(os.listdir(OUT)):
         if f.endswith(".png") and "_" in f:
             k, n = f[:-4].rsplit("_", 1)
             if n.isdigit():
-                have[k] = max(have.get(k, 0), int(n))
-    json.dump(dict(sorted(have.items())), open(os.path.join(OUT, "manifest.json"), "w"))
-    json.dump(credits, open(CREDITS, "w"), indent=2)
-    print(f"{len(have)}/{len(QUERIES)} items have photos ({sum(have.values())} photos)")
+                have.setdefault(k, []).append(f)
+    return have
+
+
+def renumber_and_manifest():
+    have = bundled_files()
+    for k, fs in have.items():
+        fs.sort(key=lambda f: int(f[:-4].rsplit("_", 1)[1]))
+        for i, f in enumerate(fs, 1):
+            os.rename(os.path.join(OUT, f), os.path.join(OUT, f"tmp__{k}_{i}.png"))
+    for f in os.listdir(OUT):
+        if f.startswith("tmp__"):
+            os.rename(os.path.join(OUT, f), os.path.join(OUT, f[5:]))
+    have = bundled_files()
+    json.dump({k: len(v) for k, v in sorted(have.items())}, open(os.path.join(OUT, "manifest.json"), "w"))
+    return have
+
+
+def review(have, verifier):
+    lines, marks = [], {}
+    for k, fs in have.items():
+        for f in fs:
+            if verifier and k in CLIP_LABELS:
+                ok, pk, best = verifier.check(Image.open(os.path.join(OUT, f)).convert("RGBA"), k)
+                marks[f] = ok
+                lines.append(f"{'OK' if ok else '??'}  {f:22s} p={pk:.2f}  looks like: {best}")
+    missing = [k for k in QUERIES if k not in have]
+    lines.append("")
+    lines.append("MISSING (app shows a drawing): " + (", ".join(missing) or "none"))
+    open(os.path.join(TOOLS, "review.txt"), "w").write("\n".join(lines) + "\n")
+
+    files = [f for fs in have.values() for f in fs]
+    T, cols = 180, 8
+    rows = (len(files) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * T, max(1, rows) * (T + 20)), "white")
+    d = ImageDraw.Draw(sheet)
+    for i, f in enumerate(files):
+        im = Image.open(os.path.join(OUT, f)).convert("RGBA"); im.thumbnail((T - 8, T - 8))
+        x, y = (i % cols) * T, (i // cols) * (T + 20)
+        sheet.paste(im, (x + 4, y + 4), im)
+        bad = marks.get(f) is False
+        d.text((x + 4, y + T), ("?? " if bad else "") + f[:-4], fill="red" if bad else "black")
+        if bad:
+            d.rectangle((x + 1, y + 1, x + T - 2, y + T + 18), outline="red", width=3)
+    sheet.save(os.path.join(TOOLS, "review.jpg"), quality=80)
+    print("\n".join(lines))
+
+
+def main():
+    force = "--force" in sys.argv
+    check_only = "--check-only" in sys.argv
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
+    os.makedirs(OUT, exist_ok=True)
+    try:
+        credits = json.load(open(CREDITS))
+        if not isinstance(credits, dict):
+            credits = {}
+    except Exception:
+        credits = {}
+    blocklist = json.load(open(BLOCK_F)) if os.path.exists(BLOCK_F) else {}
+
+    verifier = Verifier()   # fails loudly if the model can't load: never accept unverified photos
+
+    if not check_only:
+        key = os.environ.get("PIXABAY_KEY")
+        if not key:
+            sys.exit("Set PIXABAY_KEY (free key: https://pixabay.com/api/docs/)")
+        from rembg import new_session
+        session = new_session("isnet-general-use")
+
+        for pkey, query in QUERIES.items():
+            if only and pkey not in only:
+                continue
+            if os.path.exists(os.path.join(OUT, pkey + "_1.png")) and not force and not only:
+                print(f"= {pkey}: kept existing"); continue
+            try:
+                blocked = set(blocklist.get(pkey, []))
+                accepted = []
+                for hit in rank(search(key, query), query, blocked):
+                    if len(accepted) >= VARIANTS:
+                        break
+                    img = cutout(get(hit["largeImageURL"]), session)
+                    ok, pk, best = verifier.check(img, pkey)
+                    print(f"  {'✓' if ok else '✗'} {pkey} #{hit['id']} p={pk:.2f} looks like '{best}'")
+                    if ok:
+                        accepted.append((img, hit))
+                    time.sleep(0.3)
+                if not accepted:
+                    print(f"! {pkey}: no verified photo (kept old ones)"); continue
+                for f in os.listdir(OUT):  # remove old photos of this item
+                    if f.startswith(pkey + "_") and f[len(pkey) + 1:-4].isdigit():
+                        os.remove(os.path.join(OUT, f))
+                credits[pkey] = []
+                for n, (img, hit) in enumerate(accepted, 1):
+                    img.save(os.path.join(OUT, f"{pkey}_{n}.png"))
+                    credits[pkey].append({"id": hit["id"], "pixabay": hit["pageURL"], "tags": hit.get("tags")})
+                    print(f"+ {pkey}_{n}: #{hit['id']} {hit['pageURL']}")
+            except Exception as e:
+                print(f"! {pkey}: {e}")
+            time.sleep(0.7)  # stay well inside Pixabay's rate limit
+        json.dump(credits, open(CREDITS, "w"), indent=2)
+
+    have = renumber_and_manifest()
+    review(have, verifier)
+    print(f"{len(have)}/{len(QUERIES)} items have photos ({sum(len(v) for v in have.values())} photos)")
 
 
 if __name__ == "__main__":

@@ -74,12 +74,14 @@
     <h3>الأصناف</h3>
         <div id="rows"></div>
     <button class="btn add" id="addRow">+ إضافة صنف</button>
+    <div class="hint" id="priceHint"></div>
     <div class="hint">🔄 صورة ثانية للصنف • 📷 صوّر الصنف من محلك (اختياري)</div>
   </div>
 
   <div class="card">
     <h3>التصميم</h3>
-    <div class="chips" id="modes" style="margin-bottom:10px"></div>
+    <div class="chips" id="modes" style="margin-bottom:8px"></div>
+    <div class="chips" id="sizes" style="margin-bottom:10px"></div>
     <div id="preview"></div>
     <button class="btn share" id="shareBtn">مشاركة على فيسبوك</button>
     <button class="btn save" id="saveBtn">حفظ في الصور</button>
@@ -92,6 +94,9 @@
 <script>
 const UNITS = ["كيلو","حبة","ربطة","صندوق","كرتونة"];
 const UNIT_DEF = { "كيلو":"الكيلو","حبة":"الحبة","ربطة":"الربطة","صندوق":"الصندوق","كرتونة":"الكرتونة" };
+// default sale unit per item (anything not listed = كيلو)
+const UNIT_FOR = { "نعنع":"ربطة", "بقدونس":"ربطة", "خس":"حبة", "أناناس":"حبة", "جوز هند":"حبة", "ذرة":"حبة" };
+const defUnit = item => UNIT_FOR[item] || "كيلو";
 const CUR_WORD = { "د.أ":"دينار","ر.س":"ريال","ج.م":"جنيه","د.إ":"درهم","ر.ق":"ريال","$":"دولار" };
 const THEMES = [
   { name:"أخضر",  main:"#5aa83c", light:"#a9d98f", deep:"#2e6b1f", tag:"#d32f2f", tagDeep:"#9a1c1c", bg:"#fbf7ef" },
@@ -121,10 +126,16 @@ const idb = (() => {
 
 let state = Object.assign({
   shop:"", phone:"", addr:"", cur:"د.أ", title:"أسعار اليوم", badge:"عرض اليوم", theme:0,
-  rows:[{item:"كيوي", price:"1.99", unit:"كيلو"}], variant:{}, mode:"each"
+  rows:[{item:"كيوي", price:"199", unit:"كيلو"}], variant:{}, mode:"each", size:"post"
 }, store.get("khodar2", {}));
 if (!state.variant) state.variant = {};
 if (!state.mode) state.mode = "each";
+if (!state.size) state.size = "post";
+// v0.5: JOD prices are typed in قرش — convert old dinar prices like "1.99" once
+if (!state.piastres) {
+  if (state.cur === "د.أ") state.rows.forEach(r => { const n = toNum(r.price); if (String(r.price).match(/[.,٫]/) && !isNaN(n)) r.price = String(Math.round(n * 100)); });
+  state.piastres = true; store.set("khodar2", state);
+}
 
 /* ---------- images ---------- */
 const imgCache = {};     // key -> HTMLImageElement
@@ -198,8 +209,9 @@ function renderRows() {
     const d = document.createElement("div"); d.className = "row";
     const sel = document.createElement("select");
     ITEMS.forEach(([n]) => { const o = document.createElement("option"); o.textContent = n; sel.appendChild(o); });
-    sel.value = r.item; sel.onchange = () => { r.item = sel.value; renderRows(); save(); };
-    const pr = document.createElement("input"); pr.inputMode = "decimal"; pr.value = r.price; pr.placeholder = "السعر";
+    sel.value = r.item; sel.onchange = () => { r.item = sel.value; r.unit = defUnit(r.item); renderRows(); save(); };
+    const pr = document.createElement("input"); const jod = state.cur === "د.أ";
+    pr.inputMode = jod ? "numeric" : "decimal"; pr.value = r.price; pr.placeholder = jod ? "بالقرش" : "السعر";
     pr.oninput = () => { r.price = pr.value; save(); };
     const un = document.createElement("select");
     UNITS.forEach(u => { const o = document.createElement("option"); o.textContent = u; un.appendChild(o); });
@@ -224,7 +236,18 @@ function renderRows() {
     acts.append(nxt, ph, del);
     wrap.append(d, acts); box.appendChild(wrap);
   });
+  $("priceHint").textContent = state.cur === "د.أ" ? "💡 اكتب السعر بالقرش: 250 = 2.5 دينار • 99 = 99 قرش" : "";
   $("addRow").style.display = state.rows.length >= (state.mode === "list" ? 6 : 10) ? "none" : "block";
+}
+const SIZES = [["post","⬜ منشور"],["story","📱 ستوري"]];
+function renderSizes() {
+  $("sizes").innerHTML = "";
+  SIZES.forEach(([k, label]) => {
+    const b = document.createElement("button"); b.className = "chip" + (state.size === k ? " on" : "");
+    b.style.background = state.size === k ? "var(--g)" : "#eef3f0"; b.style.color = state.size === k ? "#fff" : "var(--ink)"; b.textContent = label;
+    b.onclick = () => { state.size = k; renderSizes(); save(); };
+    $("sizes").appendChild(b);
+  });
 }
 const MODES = [["each","كل صنف بصورة"],["list","قائمة واحدة"]];
 function renderModes() {
@@ -238,7 +261,16 @@ function renderModes() {
 }
 
 /* ---------- drawing helpers ---------- */
-function fmtPrice(p) { const n = parseFloat(String(p).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(",", ".")); return isNaN(n) ? "—" : (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
+function toNum(p) { return parseFloat(String(p).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٫]/, ".")); }
+function fmtPrice(p) { const n = toNum(p); return isNaN(n) ? "—" : (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
+// -> [number text, currency word]. JOD: typed in قرش → under 100 shows قرش, otherwise dinars (250 → 2.5 دينار)
+function priceParts(p, cur) {
+  if (cur !== "د.أ") return [fmtPrice(p), CUR_WORD[cur] || cur];
+  const n = toNum(p); if (isNaN(n)) return ["—", "دينار"];
+  const q = Math.round(n);
+  if (q < 100) return [String(q), "قرش"];
+  return [(q / 100).toFixed(2).replace(/\.?0+$/, ""), "دينار"];
+}
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function font(w, s) { return `${w} ${s}px ${FONT}`; }
 function fit(ctx, text, maxW, size, w) { let s = size; ctx.font = font(w, s); while (ctx.measureText(text).width > maxW && s > 18) { s -= 2; ctx.font = font(w, s); } return s; }
@@ -305,9 +337,9 @@ function priceTag(ctx, x, y, w, h, price, cur, unit, t) {
   const m = 14; ctx.save(); ctx.setLineDash([12, 9]); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + w - m, y + m); ctx.lineTo(x + w - m, y + h - m*1.6); ctx.lineTo(x + w/2, y + h - notch - m*.9); ctx.lineTo(x + m, y + h - m*1.6); ctx.closePath(); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const pr = fmtPrice(price);
+  const [pr, cw] = priceParts(price, cur);
   fit(ctx, pr, w - 44, h * .34, 900); ctx.fillText(pr, x + w/2, y + h * .27);
-  ctx.font = font(700, h * .12); ctx.fillText(CUR_WORD[cur] || cur, x + w/2, y + h * .47);
+  ctx.font = font(700, h * .12); ctx.fillText(cw, x + w/2, y + h * .47);
   ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x + 30, y + h * .57, w - 60, 3);
   ctx.fillStyle = "#fff"; fit(ctx, UNIT_DEF[unit] || unit, w - 50, h * .15, 900); ctx.fillText(UNIT_DEF[unit] || unit, x + w/2, y + h * .71);
 }
@@ -317,8 +349,8 @@ function priceBox(ctx, x, y, w, h, price, cur, unit, t) {
   ctx.fillStyle = g; rr(ctx, x, y, w, h, 18); ctx.fill(); ctx.restore();
   ctx.save(); ctx.setLineDash([10, 7]); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2.5; rr(ctx, x + 8, y + 8, w - 16, h - 16, 12); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const pr = fmtPrice(price); fit(ctx, pr, w - 40, h * .5, 900); ctx.fillText(pr, x + w/2, y + h * .4);
-  const sub = (CUR_WORD[cur] || cur) + " / " + (UNIT_DEF[unit] || unit); fit(ctx, sub, w - 30, h * .2, 800); ctx.fillText(sub, x + w/2, y + h * .78);
+  const [pr, cw] = priceParts(price, cur); fit(ctx, pr, w - 40, h * .5, 900); ctx.fillText(pr, x + w/2, y + h * .4);
+  const sub = cw + " / " + (UNIT_DEF[unit] || unit); fit(ctx, sub, w - 30, h * .2, 800); ctx.fillText(sub, x + w/2, y + h * .78);
 }
 function brand(ctx, W, t, yTop, maxW = 520) {
   // logo or shop name at top-right
@@ -333,16 +365,16 @@ function brand(ctx, W, t, yTop, maxW = 520) {
     const sw = Math.min(maxW, ctx.measureText(shop).width); ctx.fillStyle = t.main; ctx.fillRect(W - 60 - sw, yTop + 108, sw, 8);
   }
 }
-function footer(ctx, W, H, t) {
+function footer(ctx, W, H, t, bm = 26) {
   const lines = [];
   if (state.addr.trim()) lines.push("📍 " + state.addr.trim());
   if (state.phone.trim()) lines.push("📞 للطلب والتوصيل: " + state.phone.trim());
   if (!lines.length) return 0;
-  const h = 34 + lines.length * 46, w = W - 260, x = 130, y = H - h - 26;
+  const h = 34 + lines.length * 46, w = W - 260, x = 130, y = H - h - bm;
   ctx.fillStyle = t.light; rr(ctx, x, y, w, h, 26); ctx.fill();
   ctx.fillStyle = t.deep; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   lines.forEach((l, i) => { fit(ctx, l, w - 60, 32, 800); ctx.fillText(l, W/2, y + 40 + i*46); });
-  return h + 26;
+  return h + bm;
 }
 
 /* ---------- templates ---------- */
@@ -367,37 +399,43 @@ async function draw() {
 }
 function drawPost(cv, rows, prods) {
   const t = THEMES[state.theme];
-  const single = rows.length <= 1;
-  const W = 1080, H = single ? 1080 : 1350;
+  const single = rows.length <= 1, story = state.size === "story";
+  const W = 1080, H = story ? 1920 : (single ? 1080 : 1350);
+  const SAFE = story ? 230 : 0;   // keep text out of the story's top/bottom UI bars
   if (cv.height !== H) cv.height = H;
   const ctx = cv.getContext("2d"); ctx.direction = "rtl";
   background(ctx, W, H, t);
 
   if (single) {
     const r = rows[0] || { item:"", price:"", unit:"كيلو" }, p = prods[0] || { img:null };
-    waves(ctx, W, 470, t);
-    brand(ctx, W, t, 50);
-    burst(ctx, 250, 150, 105, state.badge.trim() || "عرض اليوم", t);
-    const fh = footer(ctx, W, H, t);
-    drawProduct(ctx, p, W*.55, 470, p.photo ? 470 : 520, t);
+    const L = story
+      ? { brand: SAFE, burstY: SAFE + 110, prodY: 800, prod: p.photo ? 640 : 740, tagY: 1100, tagW: 250, tagH: 340 }
+      : { brand: 50, burstY: 150, prodY: 470, prod: p.photo ? 470 : 520, tagY: 620, tagW: 220, tagH: 300 };
+    waves(ctx, W, L.prodY, t);
+    brand(ctx, W, t, L.brand);
+    burst(ctx, 250, L.burstY, 105, state.badge.trim() || "عرض اليوم", t);
+    const fh = footer(ctx, W, H, t, story ? SAFE : 26);
+    drawProduct(ctx, p, W*.55, L.prodY, L.prod, t);
     // name
-    const nameY = H - fh - (fh ? 120 : 160);
+    const nameY = story ? L.tagY + L.tagH * .55 : H - fh - (fh ? 120 : 160);
     ctx.save(); ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ctx.shadowColor = "rgba(255,255,255,.9)"; ctx.shadowBlur = 0; ctx.lineWidth = 14; ctx.strokeStyle = t.bg; ctx.lineJoin = "round";
-    fit(ctx, r.item, 560, 170, 900); ctx.strokeText(r.item, W - 330, nameY); ctx.fillText(r.item, W - 330, nameY); ctx.restore();
-    priceTag(ctx, W - 300, 620, 220, 300, r.price, state.cur, r.unit, t);
+    const nx = W - 80 - L.tagW - 30;
+    fit(ctx, r.item, nx - 60, story ? 190 : 170, 900); ctx.strokeText(r.item, nx, nameY); ctx.fillText(r.item, nx, nameY); ctx.restore();
+    priceTag(ctx, W - 80 - L.tagW, L.tagY, L.tagW, L.tagH, r.price, state.cur, r.unit, t);
   } else {
     // header
-    waves(ctx, W, 90, t);
-    brand(ctx, W, t, 40, 440);
+    const y0 = story ? SAFE - 40 : 0;
+    waves(ctx, W, 90 + y0, t);
+    brand(ctx, W, t, 40 + y0, 440);
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = t.tag;
-    fit(ctx, state.title.trim() || "أسعار اليوم", 420, 84, 900); ctx.fillText(state.title.trim() || "أسعار اليوم", 60, 110);
+    fit(ctx, state.title.trim() || "أسعار اليوم", 420, 84, 900); ctx.fillText(state.title.trim() || "أسعار اليوم", 60, 110 + y0);
     let date = ""; try { date = new Date().toLocaleDateString("ar-JO", { weekday:"long", day:"numeric", month:"long" }); } catch(e) {}
-    ctx.fillStyle = t.deep; ctx.font = font(700, 32); ctx.fillText(date, 64, 185);
-    const fh = footer(ctx, W, H, t);
-    const top = 270, bottom = H - fh - 30, gap = 22, n = rows.length;
+    ctx.fillStyle = t.deep; ctx.font = font(700, 32); ctx.fillText(date, 64, 185 + y0);
+    const fh = footer(ctx, W, H, t, story ? SAFE : 26);
+    const top = 270 + y0, bottom = H - fh - 30, gap = 22, n = rows.length;
     const cols = n > 3 ? 2 : 1, perCol = Math.ceil(n / cols);
-    const cw = (W - 120 - (cols - 1) * 30) / cols, ch = Math.min(cols === 1 ? 260 : 300, (bottom - top - gap * (perCol - 1)) / perCol);
+    const cw = (W - 120 - (cols - 1) * 30) / cols, ch = Math.min(cols === 1 ? (story ? 320 : 260) : (story ? 360 : 300), (bottom - top - gap * (perCol - 1)) / perCol);
     const off = Math.max(0, ((bottom - top) - (perCol * ch + (perCol - 1) * gap)) / 2);
     rows.forEach((r, i) => {
       const c = Math.floor(i / perCol), k = i % perCol;
@@ -433,8 +471,8 @@ function download() { pngs().forEach((u, i) => { const a = document.createElemen
 
 $("shareBtn").onclick = () => window.Android ? Android.shareImages(JSON.stringify(pngs())) : webShare();
 $("saveBtn").onclick = () => window.Android ? Android.saveImages(JSON.stringify(pngs())) : download();
-$("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = ITEMS.find(x => !used.includes(x[0])); state.rows.push({ item: nx ? nx[0] : ITEMS[0][0], price:"", unit:"كيلو" }); renderRows(); save(); };
-["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; save(); }; });
+$("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = ITEMS.find(x => !used.includes(x[0])); const it = nx ? nx[0] : ITEMS[0][0]; state.rows.push({ item: it, price:"", unit: defUnit(it) }); renderRows(); save(); };
+["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; if (k === "cur") renderRows(); save(); }; });
 $("logoBtn").onclick = async () => {
   const u = await pickImage(600, "image/png"); if (!u) return;
   await idb.set("logo", u); logoImg = await loadImg(u); showLogo(u); draw();
@@ -442,7 +480,7 @@ $("logoBtn").onclick = async () => {
 function showLogo(u) { const b = $("logoBtn"); b.textContent = ""; b.style.backgroundImage = `url("${u}")`; }
 
 (async () => {
-  renderThemes(); renderModes();
+  renderThemes(); renderModes(); renderSizes();
   await loadManifest();
   const lg = await idb.get("logo"); if (lg) { logoImg = await loadImg(lg); showLogo(lg); }
   for (const [n] of ITEMS) { const p = await idb.get("ph:" + n); if (p) photos[n] = p; }

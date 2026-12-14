@@ -22,6 +22,9 @@ import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import org.json.JSONArray;
+import android.content.ClipData;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -102,6 +105,58 @@ public class MainActivity extends Activity {
                 Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                 try (OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(decode(dataUrl)); }
                 toast("تم الحفظ في الصور");
+            } catch (Exception e) {
+                toast("تعذر الحفظ: " + e.getMessage());
+            }
+        }
+        @JavascriptInterface
+        public void shareImages(String json) {
+            try {
+                JSONArray arr = new JSONArray(json);
+                File dir = new File(getCacheDir(), "images");
+                dir.mkdirs();
+                final ArrayList<Uri> uris = new ArrayList<>();
+                for (int k = 0; k < arr.length(); k++) {
+                    File f = new File(dir, "prices_" + (k + 1) + ".png");
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(decode(arr.getString(k))); }
+                    uris.add(FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f));
+                }
+                runOnUiThread(() -> {
+                    Intent i;
+                    if (uris.size() == 1) {
+                        i = new Intent(Intent.ACTION_SEND);
+                        i.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+                    } else {
+                        i = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                        i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+                    }
+                    ClipData clip = ClipData.newRawUri("", uris.get(0));
+                    for (int k = 1; k < uris.size(); k++) clip.addItem(new ClipData.Item(uris.get(k)));
+                    i.setClipData(clip);
+                    i.setType("image/png");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, "شارك التصاميم"));
+                });
+            } catch (Exception e) {
+                toast("تعذرت المشاركة: " + e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public void saveImages(String json) {
+            try {
+                JSONArray arr = new JSONArray(json);
+                if (Build.VERSION.SDK_INT < 29) { shareImages(json); return; }
+                long ts = System.currentTimeMillis();
+                for (int k = 0; k < arr.length(); k++) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Images.Media.DISPLAY_NAME, "prices_" + ts + "_" + (k + 1) + ".png");
+                    v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                    v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/KhodarPrices");
+                    Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                    try (OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(decode(arr.getString(k))); }
+                }
+                toast("تم حفظ " + arr.length() + " صور في الصور");
             } catch (Exception e) {
                 toast("تعذر الحفظ: " + e.getMessage());
             }

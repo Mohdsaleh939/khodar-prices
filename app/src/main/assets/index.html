@@ -23,7 +23,13 @@
   h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
   label { font-size:12px; color:var(--mut); display:block; margin:8px 0 3px; }
   input, select { width:100%; font-size:15px; padding:10px; border:1px solid #d6e0da; border-radius:10px; background:#fff; color:var(--ink); font-family:inherit; font-weight:600; }
-  .row { display:grid; grid-template-columns: 1.7fr 1fr 1fr 42px 38px; gap:6px; margin-bottom:8px; align-items:center; }
+  .item { border:1px solid #e3ebe6; border-radius:12px; padding:8px; margin-bottom:8px; }
+  .row { display:grid; grid-template-columns: 1.6fr 1fr 1fr; gap:6px; align-items:center; }
+  .acts { display:flex; gap:6px; margin-top:6px; }
+  .acts button { flex:1; height:36px; border:none; border-radius:9px; background:#eef3f0; color:var(--ink); font-family:inherit; font-weight:700; font-size:13px; }
+  .acts .thumb { flex:none; width:36px; background-size:cover; background-position:center; }
+  .acts .del { flex:none; width:40px; background:#fde8e8; color:#c0392b; font-size:18px; }
+  #preview canvas { margin-bottom:10px; }
   .row input { text-align:center; }
   .ico { border:none; border-radius:10px; height:44px; font-size:18px; padding:0; background:#eef3f0; background-size:cover; background-position:center; }
   .del { background:#fde8e8; color:#c0392b; font-size:20px; }
@@ -66,19 +72,18 @@
 
   <div class="card">
     <h3>الأصناف</h3>
-    <div class="row" style="font-size:12px;color:var(--mut)"><span>الصنف</span><span>السعر</span><span>الوحدة</span><span>صورة</span><span></span></div>
-    <div id="rows"></div>
+        <div id="rows"></div>
     <button class="btn add" id="addRow">+ إضافة صنف</button>
-    <div class="hint">📷 صوّر الصنف من محلك ليظهر بصورته الحقيقية (اختياري)</div>
+    <div class="hint">🔄 صورة ثانية للصنف • 📷 صوّر الصنف من محلك (اختياري)</div>
   </div>
 
   <div class="card">
     <h3>التصميم</h3>
-    <canvas id="cv" width="1080" height="1080"></canvas>
-    <div style="height:12px"></div>
+    <div class="chips" id="modes" style="margin-bottom:10px"></div>
+    <div id="preview"></div>
     <button class="btn share" id="shareBtn">مشاركة على فيسبوك</button>
     <button class="btn save" id="saveBtn">حفظ في الصور</button>
-    <div class="hint">صنف واحد = بوست عرض مربّع • أكثر من صنف = قائمة أسعار</div>
+    <div class="hint" id="modeHint"></div>
   </div>
 </main>
 <input type="file" id="picker" accept="image/*" style="display:none">
@@ -116,8 +121,10 @@ const idb = (() => {
 
 let state = Object.assign({
   shop:"", phone:"", addr:"", cur:"د.أ", title:"أسعار اليوم", badge:"عرض اليوم", theme:0,
-  rows:[{item:"كيوي", price:"1.99", unit:"كيلو"}]
+  rows:[{item:"كيوي", price:"1.99", unit:"كيلو"}], variant:{}, mode:"each"
 }, store.get("khodar2", {}));
+if (!state.variant) state.variant = {};
+if (!state.mode) state.mode = "each";
 
 /* ---------- images ---------- */
 const imgCache = {};     // key -> HTMLImageElement
@@ -129,17 +136,27 @@ async function svgImg(item) {
   if (!imgCache["svg:" + key]) imgCache["svg:" + key] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVGS[key]));
   return imgCache["svg:" + key];
 }
-let bundled = new Set();   // photo keys that exist in assets/photos (real cut-out photos)
-async function loadManifest() { try { const r = await fetch("photos/manifest.json", { cache:"no-store" }); if (r.ok) bundled = new Set(await r.json()); } catch(e) {} }
+let bundled = {};   // photo key -> list of file names in assets/photos (real cut-out photos)
+async function loadManifest() {
+  try {
+    const r = await fetch("photos/manifest.json", { cache:"no-store" }); if (!r.ok) return;
+    const m = await r.json();
+    if (Array.isArray(m)) m.forEach(k => bundled[k] = [k + ".png"]);
+    else for (const k in m) bundled[k] = Array.from({ length: m[k] }, (_, i) => `${k}_${i + 1}.png`);
+  } catch(e) {}
+}
+function photoKey(item) { const f = ITEMS.find(x => x[0] === item); return f && f[2]; }
+function variantCount(item) { const pk = photoKey(item); return pk && bundled[pk] ? bundled[pk].length : 0; }
 async function productImg(item) {
   if (photos[item]) {
     if (!imgCache["ph:" + item]) imgCache["ph:" + item] = await loadImg(photos[item]);
     return { img: imgCache["ph:" + item], photo: true };
   }
-  const f = ITEMS.find(x => x[0] === item), pk = f && f[2];
-  if (pk && bundled.has(pk)) {
-    if (!imgCache["cut:" + pk]) imgCache["cut:" + pk] = await loadImg("photos/" + pk + ".png");
-    if (imgCache["cut:" + pk]) return { img: imgCache["cut:" + pk], photo: false, cut: true };
+  const pk = photoKey(item), files = pk && bundled[pk];
+  if (files && files.length) {
+    const fn = files[(state.variant[item] || 0) % files.length];
+    if (!imgCache["cut:" + fn]) imgCache["cut:" + fn] = await loadImg("photos/" + fn);
+    if (imgCache["cut:" + fn]) return { img: imgCache["cut:" + fn], photo: false, cut: true };
   }
   return { img: await svgImg(item), photo: false };
 }
@@ -177,27 +194,47 @@ function renderThemes() {
 function renderRows() {
   const box = $("rows"); box.innerHTML = "";
   state.rows.forEach((r, i) => {
+    const wrap = document.createElement("div"); wrap.className = "item";
     const d = document.createElement("div"); d.className = "row";
     const sel = document.createElement("select");
     ITEMS.forEach(([n]) => { const o = document.createElement("option"); o.textContent = n; sel.appendChild(o); });
     sel.value = r.item; sel.onchange = () => { r.item = sel.value; renderRows(); save(); };
-    const pr = document.createElement("input"); pr.inputMode = "decimal"; pr.value = r.price; pr.placeholder = "0.00";
+    const pr = document.createElement("input"); pr.inputMode = "decimal"; pr.value = r.price; pr.placeholder = "السعر";
     pr.oninput = () => { r.price = pr.value; save(); };
     const un = document.createElement("select");
     UNITS.forEach(u => { const o = document.createElement("option"); o.textContent = u; un.appendChild(o); });
     un.value = r.unit; un.onchange = () => { r.unit = un.value; save(); };
-    const ph = document.createElement("button"); ph.className = "ico";
-    if (photos[r.item]) ph.style.backgroundImage = `url("${photos[r.item]}")`; else ph.textContent = "📷";
+    d.append(sel, pr, un);
+
+    const acts = document.createElement("div"); acts.className = "acts";
+    const vc = variantCount(r.item);
+    const nxt = document.createElement("button");
+    nxt.textContent = vc > 1 ? `🔄 صورة ثانية (${(state.variant[r.item] || 0) % vc + 1}/${vc})` : "🔄 صورة ثانية";
+    nxt.disabled = vc < 2 || !!photos[r.item]; if (nxt.disabled) nxt.style.opacity = .45;
+    nxt.onclick = () => { state.variant[r.item] = ((state.variant[r.item] || 0) + 1) % vc; renderRows(); save(); };
+    const ph = document.createElement("button");
+    if (photos[r.item]) { ph.className = "thumb"; ph.style.backgroundImage = `url("${photos[r.item]}")`; } else ph.textContent = "📷 صورتي";
     ph.onclick = async () => {
-      if (photos[r.item] && confirm("حذف صورة " + r.item + " والرجوع للرسمة؟\n(إلغاء = اختيار صورة جديدة)")) { delete photos[r.item]; delete imgCache["ph:" + r.item]; await idb.del("ph:" + r.item); renderRows(); draw(); return; }
+      if (photos[r.item] && confirm("حذف صورتك لـ " + r.item + "؟\n(إلغاء = اختيار صورة جديدة)")) { delete photos[r.item]; delete imgCache["ph:" + r.item]; await idb.del("ph:" + r.item); renderRows(); draw(); return; }
       const u = await pickImage(1000, "image/jpeg"); if (!u) return;
       photos[r.item] = u; delete imgCache["ph:" + r.item]; await idb.set("ph:" + r.item, u); renderRows(); draw();
     };
-    const del = document.createElement("button"); del.className = "ico del"; del.textContent = "×";
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "×";
     del.onclick = () => { state.rows.splice(i, 1); renderRows(); save(); };
-    d.append(sel, pr, un, ph, del); box.appendChild(d);
+    acts.append(nxt, ph, del);
+    wrap.append(d, acts); box.appendChild(wrap);
   });
-  $("addRow").style.display = state.rows.length >= 6 ? "none" : "block";
+  $("addRow").style.display = state.rows.length >= (state.mode === "list" ? 6 : 10) ? "none" : "block";
+}
+const MODES = [["each","كل صنف بصورة"],["list","قائمة واحدة"]];
+function renderModes() {
+  $("modes").innerHTML = "";
+  MODES.forEach(([k, label]) => {
+    const b = document.createElement("button"); b.className = "chip" + (state.mode === k ? " on" : "");
+    b.style.background = state.mode === k ? "var(--g)" : "#eef3f0"; b.style.color = state.mode === k ? "#fff" : "var(--ink)"; b.textContent = label;
+    b.onclick = () => { state.mode = k; if (k === "list" && state.rows.length > 6) state.rows.length = 6; renderModes(); renderRows(); save(); };
+    $("modes").appendChild(b);
+  });
 }
 
 /* ---------- drawing helpers ---------- */
@@ -316,7 +353,20 @@ async function draw() {
   const prods = await Promise.all(rows.map(r => productImg(r.item)));
   if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load(font(900, 40) , "أب1"), document.fonts.load(font(800, 40), "أب1"), document.fonts.load(font(700, 40), "أب1")]); } catch(e) {} }
   if (tok !== drawToken) return;
-  const cv = $("cv"), t = THEMES[state.theme];
+  // one canvas per post: each item alone, or one list
+  const jobs = (state.mode === "each" || rows.length <= 1)
+    ? (rows.length ? rows.map((r, i) => [[r], [prods[i]]]) : [[[], []]])
+    : [[rows, prods]];
+  const box = $("preview");
+  while (box.children.length > jobs.length) box.removeChild(box.lastChild);
+  while (box.children.length < jobs.length) { const c = document.createElement("canvas"); c.width = 1080; c.height = 1080; box.appendChild(c); }
+  jobs.forEach(([rs, ps], i) => drawPost(box.children[i], rs, ps));
+  $("modeHint").textContent = jobs.length > 1 ? `${jobs.length} صور — تنشر كلها مع بعض` : "";
+  $("shareBtn").textContent = jobs.length > 1 ? `مشاركة ${jobs.length} صور على فيسبوك` : "مشاركة على فيسبوك";
+  $("saveBtn").textContent = jobs.length > 1 ? `حفظ ${jobs.length} صور` : "حفظ في الصور";
+}
+function drawPost(cv, rows, prods) {
+  const t = THEMES[state.theme];
   const single = rows.length <= 1;
   const W = 1080, H = single ? 1080 : 1350;
   if (cv.height !== H) cv.height = H;
@@ -324,7 +374,7 @@ async function draw() {
   background(ctx, W, H, t);
 
   if (single) {
-    const r = rows[0] || { item:"كيوي", price:"", unit:"كيلو" }, p = prods[0] || await productImg(r.item);
+    const r = rows[0] || { item:"", price:"", unit:"كيلو" }, p = prods[0] || { img:null };
     waves(ctx, W, 470, t);
     brand(ctx, W, t, 50);
     burst(ctx, 250, 150, 105, state.badge.trim() || "عرض اليوم", t);
@@ -373,17 +423,16 @@ async function draw() {
 }
 
 /* ---------- actions ---------- */
-function png() { return $("cv").toDataURL("image/png"); }
+function pngs() { return Array.from($("preview").children).map(c => c.toDataURL("image/png")); }
 async function webShare() {
-  const blob = await (await fetch(png())).blob();
-  const file = new File([blob], "prices.png", { type:"image/png" });
-  if (navigator.canShare && navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file] }); } catch(e) {} return; }
+  const files = await Promise.all(pngs().map(async (u, i) => new File([await (await fetch(u)).blob()], `prices_${i + 1}.png`, { type:"image/png" })));
+  if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch(e) {} return; }
   download();
 }
-function download() { const a = document.createElement("a"); a.href = png(); a.download = "prices.png"; a.click(); }
+function download() { pngs().forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.download = `prices_${i + 1}.png`; a.click(); }); }
 
-$("shareBtn").onclick = () => window.Android ? Android.shareImage(png()) : webShare();
-$("saveBtn").onclick = () => window.Android ? Android.saveImage(png()) : download();
+$("shareBtn").onclick = () => window.Android ? Android.shareImages(JSON.stringify(pngs())) : webShare();
+$("saveBtn").onclick = () => window.Android ? Android.saveImages(JSON.stringify(pngs())) : download();
 $("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = ITEMS.find(x => !used.includes(x[0])); state.rows.push({ item: nx ? nx[0] : ITEMS[0][0], price:"", unit:"كيلو" }); renderRows(); save(); };
 ["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; save(); }; });
 $("logoBtn").onclick = async () => {
@@ -393,7 +442,7 @@ $("logoBtn").onclick = async () => {
 function showLogo(u) { const b = $("logoBtn"); b.textContent = ""; b.style.backgroundImage = `url("${u}")`; }
 
 (async () => {
-  renderThemes();
+  renderThemes(); renderModes();
   await loadManifest();
   const lg = await idb.get("logo"); if (lg) { logoImg = await loadImg(lg); showLogo(lg); }
   for (const [n] of ITEMS) { const p = await idb.get("ph:" + n); if (p) photos[n] = p; }

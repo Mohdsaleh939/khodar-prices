@@ -29,6 +29,13 @@
   .acts button { flex:1; height:36px; border:none; border-radius:9px; background:#eef3f0; color:var(--ink); font-family:inherit; font-weight:700; font-size:13px; }
   .acts .thumb { flex:none; width:36px; background-size:cover; background-position:center; }
   .acts .del { flex:none; width:40px; background:#fde8e8; color:#c0392b; font-size:18px; }
+  .custom { border:1px dashed #b9cfc1; border-radius:12px; padding:10px; margin-top:10px; background:#fafdfb; }
+  .custom .row2 { display:grid; grid-template-columns: 1.6fr 1fr; gap:6px; }
+  .custom .acts button.ok { background:var(--g); color:#fff; }
+  .mine { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .mine span { background:#eef3f0; border-radius:20px; padding:4px 6px 4px 10px; font-size:13px; display:inline-flex; align-items:center; gap:6px; }
+  .mine span i { font-style:normal; width:22px; height:22px; border-radius:50%; background-size:cover; background-position:center; background-color:#dfe9e3; display:inline-block; }
+  .mine button { border:none; background:#fde8e8; color:#c0392b; border-radius:50%; width:22px; height:22px; font-size:14px; line-height:1; padding:0; }
   #preview canvas { margin-bottom:10px; }
   .row input { text-align:center; }
   .ico { border:none; border-radius:10px; height:44px; font-size:18px; padding:0; background:#eef3f0; background-size:cover; background-position:center; }
@@ -74,6 +81,19 @@
     <h3>الأصناف</h3>
         <div id="rows"></div>
     <button class="btn add" id="addRow">+ إضافة صنف</button>
+    <button class="btn" id="customToggle" style="background:transparent;color:var(--g);font-size:14px;padding:8px">➕ صنف مش موجود بالقائمة؟ أضفه بصورته</button>
+    <div class="custom" id="customBox" style="display:none">
+      <div class="row2">
+        <input id="cName" placeholder="اسم الصنف (مثلاً: قرع عسلي)">
+        <select id="cUnit"></select>
+      </div>
+      <div class="acts">
+        <button id="cPhoto">📷 اختر صورته</button>
+        <button id="cAdd" class="ok">إضافة</button>
+      </div>
+      <div class="hint">صوّر الصنف على خلفية فاتحة. بيظهر بقائمة الأصناف تحت "أصنافي".</div>
+      <div class="mine" id="mine"></div>
+    </div>
     <div class="hint" id="priceHint"></div>
     <div class="hint">🔄 صورة ثانية للصنف • 📷 صوّر الصنف من محلك (اختياري)</div>
   </div>
@@ -96,7 +116,10 @@ const UNITS = ["كيلو","حبة","ربطة","صندوق","كرتونة"];
 const UNIT_DEF = { "كيلو":"الكيلو","حبة":"الحبة","ربطة":"الربطة","صندوق":"الصندوق","كرتونة":"الكرتونة" };
 // default sale unit per item (anything not listed = كيلو)
 const UNIT_FOR = { "نعنع":"ربطة", "بقدونس":"ربطة", "خس":"حبة", "أناناس":"حبة", "جوز هند":"حبة", "ذرة":"حبة" };
-const defUnit = item => UNIT_FOR[item] || "كيلو";
+Object.assign(UNIT_FOR, { "كزبرة":"ربطة", "بصل أخضر":"ربطة", "بوملي":"حبة" });
+const defUnit = item => { const c = (state.custom || []).find(x => x.name === item); return c ? c.unit : (UNIT_FOR[item] || "كيلو"); };
+// the shop's own items first, then the built-in list. Same shape as ITEMS: [name, drawing, photoKey]
+const allItems = () => (state.custom || []).map(c => [c.name, "leafy-green", null]).concat(ITEMS);
 const CUR_WORD = { "د.أ":"دينار","ر.س":"ريال","ج.م":"جنيه","د.إ":"درهم","ر.ق":"ريال","$":"دولار" };
 const THEMES = [
   { name:"أخضر",  main:"#5aa83c", light:"#a9d98f", deep:"#2e6b1f", tag:"#d32f2f", tagDeep:"#9a1c1c", bg:"#fbf7ef" },
@@ -143,7 +166,7 @@ const photos = {};       // item name -> dataURL (user photo)
 let logoImg = null;
 function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
 async function svgImg(item) {
-  const f = ITEMS.find(x => x[0] === item); const key = f ? f[1] : "leafy-green";
+  const f = allItems().find(x => x[0] === item); const key = f ? f[1] : "leafy-green";
   if (!imgCache["svg:" + key]) imgCache["svg:" + key] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(SVGS[key]));
   return imgCache["svg:" + key];
 }
@@ -208,7 +231,13 @@ function renderRows() {
     const wrap = document.createElement("div"); wrap.className = "item";
     const d = document.createElement("div"); d.className = "row";
     const sel = document.createElement("select");
-    ITEMS.forEach(([n]) => { const o = document.createElement("option"); o.textContent = n; sel.appendChild(o); });
+    const groups = [["أصنافي", (state.custom || []).map(c => c.name)], ["الأصناف", ITEMS.map(x => x[0])]];
+    groups.forEach(([label, names]) => {
+      if (!names.length) return;
+      const g = document.createElement("optgroup"); g.label = label;
+      names.forEach(n => { const o = document.createElement("option"); o.textContent = n; g.appendChild(o); });
+      sel.appendChild(g);
+    });
     sel.value = r.item; sel.onchange = () => { r.item = sel.value; r.unit = defUnit(r.item); renderRows(); save(); };
     const pr = document.createElement("input"); const jod = state.cur === "د.أ";
     pr.inputMode = jod ? "numeric" : "decimal"; pr.value = r.price; pr.placeholder = jod ? "بالقرش" : "السعر";
@@ -471,7 +500,44 @@ function download() { pngs().forEach((u, i) => { const a = document.createElemen
 
 $("shareBtn").onclick = () => window.Android ? Android.shareImages(JSON.stringify(pngs())) : webShare();
 $("saveBtn").onclick = () => window.Android ? Android.saveImages(JSON.stringify(pngs())) : download();
-$("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = ITEMS.find(x => !used.includes(x[0])); const it = nx ? nx[0] : ITEMS[0][0]; state.rows.push({ item: it, price:"", unit: defUnit(it) }); renderRows(); save(); };
+/* ---------- the shop's own items ---------- */
+if (!state.custom) state.custom = [];
+let cPhotoData = null;
+UNITS.forEach(u => { const o = document.createElement("option"); o.textContent = u; $("cUnit").appendChild(o); });
+$("customToggle").onclick = () => { const b = $("customBox"); b.style.display = b.style.display === "none" ? "block" : "none"; };
+$("cPhoto").onclick = async () => {
+  const u = await pickImage(1000, "image/jpeg"); if (!u) return;
+  cPhotoData = u; $("cPhoto").textContent = "✅ تم اختيار الصورة";
+};
+$("cAdd").onclick = async () => {
+  const name = $("cName").value.trim().replace(/\s+/g, " ");
+  if (!name) { $("cName").focus(); return; }
+  const exists = allItems().some(x => x[0] === name);
+  if (!exists) state.custom.push({ name, unit: $("cUnit").value });
+  else { const c = state.custom.find(x => x.name === name); if (c) c.unit = $("cUnit").value; }
+  if (cPhotoData) { photos[name] = cPhotoData; delete imgCache["ph:" + name]; await idb.set("ph:" + name, cPhotoData); }
+  if (!state.rows.some(r => r.item === name)) state.rows.push({ item: name, price: "", unit: defUnit(name) });
+  cPhotoData = null; $("cName").value = ""; $("cPhoto").textContent = "📷 اختر صورته";
+  renderCustom(); renderRows(); save();
+};
+function renderCustom() {
+  const box = $("mine"); box.innerHTML = "";
+  state.custom.forEach((c, i) => {
+    const sp = document.createElement("span");
+    const th = document.createElement("i"); if (photos[c.name]) th.style.backgroundImage = `url("${photos[c.name]}")`;
+    const x = document.createElement("button"); x.textContent = "×";
+    x.onclick = async () => {
+      if (!confirm("حذف " + c.name + " من أصنافي؟")) return;
+      state.custom.splice(i, 1); state.rows = state.rows.filter(r => r.item !== c.name);
+      delete photos[c.name]; delete imgCache["ph:" + c.name]; await idb.del("ph:" + c.name);
+      renderCustom(); renderRows(); save();
+    };
+    sp.append(th, document.createTextNode(c.name), x); box.appendChild(sp);
+  });
+  if (state.custom.length) $("customBox").style.display = "block";
+}
+
+$("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = allItems().find(x => !used.includes(x[0])); const it = nx ? nx[0] : ITEMS[0][0]; state.rows.push({ item: it, price:"", unit: defUnit(it) }); renderRows(); save(); };
 ["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; if (k === "cur") renderRows(); save(); }; });
 $("logoBtn").onclick = async () => {
   const u = await pickImage(600, "image/png"); if (!u) return;
@@ -483,7 +549,8 @@ function showLogo(u) { const b = $("logoBtn"); b.textContent = ""; b.style.backg
   renderThemes(); renderModes(); renderSizes();
   await loadManifest();
   const lg = await idb.get("logo"); if (lg) { logoImg = await loadImg(lg); showLogo(lg); }
-  for (const [n] of ITEMS) { const p = await idb.get("ph:" + n); if (p) photos[n] = p; }
+  for (const [n] of allItems()) { const p = await idb.get("ph:" + n); if (p) photos[n] = p; }
+  renderCustom();
   renderRows(); draw();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 })();

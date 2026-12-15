@@ -2,11 +2,16 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+  workflow_run:                 # rebuild automatically after new photos are committed
+    workflows: ["Fetch Photos"]
+    types: [completed]
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4

@@ -24,6 +24,13 @@ Outputs:
 Never want a specific Pixabay photo again? Put its id in tools/photo_blocklist.json:
     {"cabbage": [123456]}
 
+Your own photos: drop them in tools/manual/ named after the item key
+(e.g. tools/manual/thai-chestnut.jpg, tools/manual/coriander_2.jpg). The next run
+removes their background, adds them to the app and moves them to tools/manual/done/.
+They are trusted as-is (no CLIP check).
+
+photo_queries.json values may be one search string or a list of alternatives.
+
 Existing photos are kept; --force refetches all, --only tomato,kiwi refetches some.
 Usage:  PIXABAY_KEY=xxxx python3 tools/fetch_photos.py [--force] [--only a,b] [--check-only]
 """
@@ -39,6 +46,17 @@ BLOCK_F = os.path.join(TOOLS, "photo_blocklist.json")
 UA = {"User-Agent": "KhodarPrices/1.0"}
 VARIANTS = 3
 MIN_PROB = 0.45          # CLIP: our item must be top-1 AND at least this probability
+MIN_PROB_SIB = 0.30      # ...lower bar when a look-alike sibling item splits the vote (still must be top-1)
+SIBLINGS = [
+    {"bell-pepper", "green-pepper", "red-pepper", "hot-pepper"},
+    {"cabbage", "red-cabbage", "lettuce"},
+    {"orange", "mandarin", "clementine", "pomelo", "lemon", "lime"},
+    {"onion", "green-onion"},
+    {"parsley", "coriander", "mint"},
+    {"cherries", "plum", "green-plum"},
+    {"cucumber", "zucchini"},
+]
+HAS_SIBLING = set().union(*SIBLINGS)
 GENERIC = {"fruit", "cob", "root", "pod", "leaves", "red", "green", "isolated", "head", "bunch", "fresh", "whole"}
 BAD_TAGS = {"juice", "drink", "glass", "smoothie", "salad", "soup", "cake", "dish", "meal", "cocktail",
             "sauce", "plate", "pizza", "bread", "jam", "dessert", "pie", "wine", "beer", "woman", "man",
@@ -52,7 +70,7 @@ CLIP_LABELS = {
     "tomato": "tomatoes", "cucumber": "cucumbers", "potato": "potatoes", "sweet-potato": "sweet potatoes",
     "onion": "onions", "garlic": "garlic bulbs", "carrot": "carrots", "eggplant": "an eggplant",
     "bell-pepper": "bell peppers", "hot-pepper": "hot chili peppers", "zucchini": "zucchini squash",
-    "lettuce": "a head of lettuce", "cabbage": "a head of cabbage", "cauliflower": "a cauliflower",
+    "lettuce": "a head of green lettuce", "cabbage": "a head of white cabbage", "cauliflower": "a cauliflower",
     "broccoli": "broccoli", "corn": "corn on the cob", "mushroom": "fresh mushrooms",
     "peas": "green pea pods", "ginger": "ginger root", "parsley": "a bunch of parsley",
     "mint": "fresh mint leaves", "olive": "olives", "lemon": "yellow lemons", "lime": "green limes",
@@ -61,6 +79,11 @@ CLIP_LABELS = {
     "melon": "a cantaloupe melon", "strawberry": "strawberries", "cherries": "cherries",
     "peach": "peaches", "pear": "pears", "pineapple": "a pineapple", "mango": "mangoes",
     "kiwi": "kiwi fruit", "avocado": "avocados", "coconut": "a coconut", "blueberries": "blueberries",
+    "green-pepper": "green bell peppers", "red-pepper": "red bell peppers",
+    "red-cabbage": "a head of red cabbage", "green-onion": "a bunch of green onions (scallions)",
+    "coriander": "a bunch of fresh coriander (cilantro)", "green-plum": "small green unripe plums (greengage)",
+    "plum": "purple plums", "clementine": "clementines", "pomelo": "a large pomelo citrus fruit",
+    "chestnut": "brown chestnuts", "thai-chestnut": "peeled roasted chestnuts",
 }
 # Things that are NOT produce, so junk can win instead of a wrong item
 DISTRACTORS = ["a burger", "a cake", "a christmas ornament", "a glass jar", "a drink", "a salad on a plate",
@@ -195,7 +218,8 @@ class Verifier:
         best = int(p.argmax())
         mine = self.keys.index(key) if key in self.keys else -1
         pk = float(p[mine]) if mine >= 0 else 0.0
-        return (best == mine and pk >= MIN_PROB), pk, self.names[best]
+        need = MIN_PROB_SIB if key in HAS_SIBLING else MIN_PROB
+        return (best == mine and pk >= need), pk, self.names[best]
 
 
 # ---------------- review outputs ----------------
@@ -253,6 +277,52 @@ def review(have, verifier):
     print("\n".join(lines))
 
 
+def query_list(q):
+    return q if isinstance(q, list) else [q]
+
+
+def candidates(key, queries, blocked):
+    """Search every alternative query; merge, keeping the best-ranked order and no duplicates."""
+    out, seen = [], set()
+    for q in query_list(queries):
+        try:
+            for hit in rank(search(key, q), q, blocked):
+                if hit["id"] not in seen:
+                    seen.add(hit["id"]); out.append(hit)
+        except Exception as e:
+            print(f"  ! search '{q}': {e}")
+        time.sleep(0.5)
+    return out
+
+
+MANUAL = os.path.join(TOOLS, "manual")
+
+
+def import_manual(session, credits):
+    """Cut out the user's own photos from tools/manual/ and add them to the app."""
+    if not os.path.isdir(MANUAL):
+        return
+    done = os.path.join(MANUAL, "done"); os.makedirs(done, exist_ok=True)
+    for f in sorted(os.listdir(MANUAL)):
+        stem, ext = os.path.splitext(f)
+        if ext.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+            continue
+        key = stem.rsplit("_", 1)[0] if stem.rsplit("_", 1)[-1].isdigit() else stem
+        n = 1
+        while os.path.exists(os.path.join(OUT, f"{key}_{n}.png")):
+            n += 1
+        try:
+            cutout(open(os.path.join(MANUAL, f), "rb").read(), session).save(os.path.join(OUT, f"{key}_{n}.png"))
+            credits.setdefault(key, [])
+            if not isinstance(credits[key], list):
+                credits[key] = []
+            credits[key].append({"manual": f})
+            os.replace(os.path.join(MANUAL, f), os.path.join(done, f))
+            print(f"+ {key}_{n}: your photo {f}")
+        except Exception as e:
+            print(f"! manual {f}: {e}")
+
+
 def main():
     force = "--force" in sys.argv
     check_only = "--check-only" in sys.argv
@@ -274,6 +344,7 @@ def main():
             sys.exit("Set PIXABAY_KEY (free key: https://pixabay.com/api/docs/)")
         from rembg import new_session
         session = new_session("isnet-general-use")
+        import_manual(session, credits)
 
         for pkey, query in QUERIES.items():
             if only and pkey not in only:
@@ -283,7 +354,7 @@ def main():
             try:
                 blocked = set(blocklist.get(pkey, []))
                 accepted = []
-                for hit in rank(search(key, query), query, blocked):
+                for hit in candidates(key, query, blocked):
                     if len(accepted) >= VARIANTS:
                         break
                     img = cutout(get(hit["largeImageURL"]), session)

@@ -9,16 +9,34 @@
   "eggplant": "eggplant",
   "bell-pepper": "bell pepper",
   "hot-pepper": "chili pepper",
-  "zucchini": "zucchini",
-  "lettuce": "lettuce head",
-  "cabbage": "white cabbage",
+  "zucchini": [
+    "zucchini",
+    "courgette",
+    "zucchini squash"
+  ],
+  "lettuce": [
+    "lettuce head",
+    "romaine lettuce",
+    "lettuce",
+    "iceberg lettuce"
+  ],
+  "cabbage": [
+    "white cabbage",
+    "green cabbage",
+    "cabbage head",
+    "cabbage"
+  ],
   "cauliflower": "cauliflower",
   "broccoli": "broccoli",
   "corn": "corn cob",
   "mushroom": "mushrooms",
   "peas": "green peas pod",
   "ginger": "ginger root",
-  "parsley": "parsley bunch",
+  "parsley": [
+    "parsley bunch",
+    "flat leaf parsley",
+    "parsley"
+  ],
   "mint": "mint leaves",
   "olive": "green olives",
   "lemon": "lemon",
@@ -40,5 +58,54 @@
   "kiwi": "kiwi fruit",
   "avocado": "avocado",
   "coconut": "coconut",
-  "blueberries": "blueberries"
+  "blueberries": "blueberries",
+  "green-pepper": [
+    "green bell pepper",
+    "green pepper",
+    "green paprika"
+  ],
+  "red-pepper": [
+    "red bell pepper",
+    "red pepper",
+    "red paprika"
+  ],
+  "red-cabbage": [
+    "red cabbage",
+    "purple cabbage"
+  ],
+  "green-onion": [
+    "green onions",
+    "spring onions",
+    "scallions"
+  ],
+  "coriander": [
+    "coriander",
+    "cilantro",
+    "coriander leaves"
+  ],
+  "green-plum": [
+    "green plums",
+    "greengage",
+    "green plum"
+  ],
+  "plum": [
+    "plums",
+    "purple plums",
+    "plum fruit"
+  ],
+  "clementine": [
+    "clementine",
+    "clementines",
+    "tangerine"
+  ],
+  "pomelo": [
+    "pomelo",
+    "pomelo fruit",
+    "pomelo citrus"
+  ],
+  "chestnut": [
+    "chestnuts",
+    "sweet chestnuts",
+    "chestnut"
+  ]
 }

@@ -509,5 +509,126 @@
       "pixabay": "https://pixabay.com/photos/blueberry-fruit-food-berry-health-625265/",
       "tags": "blueberry, fruit, food, berry, health, blueberry, blueberry, blueberry, blueberry, blueberry"
     }
+  ],
+  "green-pepper": [
+    {
+      "id": 6008075,
+      "pixabay": "https://pixabay.com/photos/capsicum-bell-pepper-vegetable-6008075/",
+      "tags": "capsicum, bell pepper, vegetable, ingredient, vegetarian, healthy, fresh, organic, vitamins, produce, food, chili pepper, capsicum, capsicum, capsicum, capsicum, capsicum, bell pepper"
+    },
+    {
+      "id": 5395550,
+      "pixabay": "https://pixabay.com/photos/peppers-bell-pepper-green-natural-5395550/",
+      "tags": "peppers, bell pepper, green, natural, vegetable, healthy, food, vegetarian, vegan, white background, text space"
+    },
+    {
+      "id": 1922458,
+      "pixabay": "https://pixabay.com/photos/pepper-pep-between-god-vegetable-1922458/",
+      "tags": "pepper, pep between god, vegetable, white background, pepper, pepper, pepper, pepper, pepper, white background"
+    }
+  ],
+  "red-pepper": [
+    {
+      "id": 19414,
+      "pixabay": "https://pixabay.com/photos/red-bell-pepper-paprika-white-19414/",
+      "tags": "red, bell, pepper, paprika, white, back"
+    },
+    {
+      "id": 7250251,
+      "pixabay": "https://pixabay.com/photos/red-chili-pepper-chili-pepper-7250251/",
+      "tags": "red chili pepper, chili pepper, vegetable, spicy, chili pepper, chili pepper, chili pepper, chili pepper, chili pepper, spicy"
+    },
+    {
+      "id": 1514030,
+      "pixabay": "https://pixabay.com/photos/pepper-red-red-pepper-1514030/",
+      "tags": "pepper, red, red pepper, pepper, pepper, pepper, pepper, pepper, red pepper, red pepper, red pepper, red pepper"
+    }
+  ],
+  "red-cabbage": [
+    {
+      "id": 4357041,
+      "pixabay": "https://pixabay.com/photos/vegetable-food-cabbage-4357041/",
+      "tags": "vegetable, food, cabbage, green vegetables, purple cabbage, cabbage, purple cabbage, purple cabbage, purple cabbage, purple cabbage, purple cabbage"
+    }
+  ],
+  "green-onion": [
+    {
+      "id": 6601256,
+      "pixabay": "https://pixabay.com/photos/chives-leaves-vegetable-herbs-6601256/",
+      "tags": "chives, leaves, vegetable, herbs, allium, bundle, produce, food, green onion, raw, nature, ingredient, closeup"
+    },
+    {
+      "id": 6601257,
+      "pixabay": "https://pixabay.com/photos/chives-leaves-vegetable-herbs-6601257/",
+      "tags": "chives, leaves, vegetable, herbs, allium, produce, food, green onion, raw, ingredient, flat lay, nature, beautiful wallpaper, background, iphone wallpaper"
+    },
+    {
+      "id": 6717291,
+      "pixabay": "https://pixabay.com/photos/onion-vegetable-spring-onion-6717291/",
+      "tags": "onion, vegetable, spring onion, isolated, onion, spring onion, spring onion, spring onion, spring onion, spring onion"
+    }
+  ],
+  "coriander": [
+    {
+      "id": 6476225,
+      "pixabay": "https://pixabay.com/photos/coriander-cilantro-herb-ingredient-6476225/",
+      "tags": "coriander, cilantro, herb, ingredient, healthy, fresh, spice, coriander, coriander, coriander, coriander, coriander, cilantro"
+    },
+    {
+      "id": 4756561,
+      "pixabay": "https://pixabay.com/photos/cilantro-high-green-vegetable-4756561/",
+      "tags": "cilantro, high, green, vegetable, seasoning, food, grocery, coriandrumsativum, fresh, purchase, sleeve, ingredient, organic, cilantro, cilantro, cilantro, cilantro, cilantro"
+    }
+  ],
+  "plum": [
+    {
+      "id": 5010228,
+      "pixabay": "https://pixabay.com/photos/plums-sheets-fruit-grow-up-spring-5010228/",
+      "tags": "plums, sheets, fruit, grow up, spring, fruits, plum, leaf, nature, plums, plum, plum, plum, plum, plum"
+    },
+    {
+      "id": 1557484,
+      "pixabay": "https://pixabay.com/photos/plum-food-plums-healthy-food-1557484/",
+      "tags": "plum, food, plums, healthy food, judiciary, healthy, fresh fruit, vitamins, fruit, fresh, green"
+    },
+    {
+      "id": 5442847,
+      "pixabay": "https://pixabay.com/photos/plums-fruit-sliced-organic-seed-5442847/",
+      "tags": "plums, fruit, sliced, organic, seed, pip, texture, juicy, healthy, vegan, sweet, plums, plums, plums, plums, plums, pip, pip, pip"
+    }
+  ],
+  "clementine": [
+    {
+      "id": 2393,
+      "pixabay": "https://pixabay.com/photos/citrus-clementine-food-fresh-fruit-2393/",
+      "tags": "citrus, clementine, food, fresh, fruit, healthy, isolated, juicy, leaf, nature, mandarin, orange, ripe, single, sweet, tropical, vitamin"
+    },
+    {
+      "id": 602271,
+      "pixabay": "https://pixabay.com/photos/oranges-mandarins-clementines-602271/",
+      "tags": "oranges, nature, mandarins, clementines, citrus fruit, orange, fruit, leaves, healthy, vitamins, nourishment, yummy, fruity"
+    },
+    {
+      "id": 2395,
+      "pixabay": "https://pixabay.com/photos/citrus-clementine-food-fresh-fruit-2395/",
+      "tags": "citrus, clementine, food, fresh, fruit, healthy, isolated, juicy, leaf, mandarin, orange, ripe, single, nature, sweet, tropical, vitamin, leaves"
+    }
+  ],
+  "chestnut": [
+    {
+      "id": 1806328,
+      "pixabay": "https://pixabay.com/photos/three-chestnuts-family-autumn-1806328/",
+      "tags": "three chestnuts, family, autumn"
+    },
+    {
+      "id": 1720128,
+      "pixabay": "https://pixabay.com/photos/chestnut-fall-chestnut-fruit-1720128/",
+      "tags": "chestnut, fall, chestnut fruit, opened chestnut, chestnut peel, prickly, chestnut leaf, nature, leaf, seeds"
+    },
+    {
+      "id": 253105,
+      "pixabay": "https://pixabay.com/photos/maroni-sweet-chestnut-isolated-fall-253105/",
+      "tags": "maroni, sweet chestnut, isolated, fall, decoration, autumn decoration, chestnut, brown, prickly"
+    }
   ]
 }

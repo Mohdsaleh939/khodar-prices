@@ -29,8 +29,19 @@
   .acts button { flex:1; height:36px; border:none; border-radius:9px; background:#eef3f0; color:var(--ink); font-family:inherit; font-weight:700; font-size:13px; }
   .acts .thumb { flex:none; width:36px; background-size:cover; background-position:center; }
   .acts .del { flex:none; width:40px; background:#fde8e8; color:#c0392b; font-size:18px; }
+  .old { display:flex; gap:6px; align-items:center; margin-top:6px; font-size:13px; color:var(--mut); }
+  .old input { flex:1; }
+  .lists { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+  .lists button { border:none; border-radius:20px; padding:7px 12px; font-family:inherit; font-weight:700; font-size:13px; background:#eef3f0; color:var(--ink); }
+  .lists button.x { padding:7px 9px; background:#fde8e8; color:#c0392b; }
+  .lists button.y { background:#fff4d6; color:#7a5200; }
+  .saveList { display:grid; grid-template-columns:1fr auto; gap:6px; }
+  .saveList button { border:none; border-radius:10px; padding:0 14px; background:var(--g); color:#fff; font-family:inherit; font-weight:800; }
+  textarea { width:100%; min-height:170px; font-size:14px; padding:10px; border:1px solid #d6e0da; border-radius:10px; font-family:inherit; line-height:1.7; }
+  .toggle { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); margin-top:8px; }
+  .toggle input { width:auto; }
   .custom { border:1px dashed #b9cfc1; border-radius:12px; padding:10px; margin-top:10px; background:#fafdfb; }
-  .custom .row2 { display:grid; grid-template-columns: 1.6fr 1fr; gap:6px; }
+  .custom .row2 { display:grid; grid-template-columns: 1.5fr 1fr 1fr; gap:6px; }
   .custom .acts button.ok { background:var(--g); color:#fff; }
   .mine { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .mine span { background:#eef3f0; border-radius:20px; padding:4px 6px 4px 10px; font-size:13px; display:inline-flex; align-items:center; gap:6px; }
@@ -79,12 +90,14 @@
 
   <div class="card">
     <h3>الأصناف</h3>
-        <div id="rows"></div>
+    <div class="lists" id="lists"></div>
+    <div id="rows"></div>
     <button class="btn add" id="addRow">+ إضافة صنف</button>
     <button class="btn" id="customToggle" style="background:transparent;color:var(--g);font-size:14px;padding:8px">➕ صنف مش موجود بالقائمة؟ أضفه بصورته</button>
     <div class="custom" id="customBox" style="display:none">
       <div class="row2">
         <input id="cName" placeholder="اسم الصنف (مثلاً: قرع عسلي)">
+        <input id="cPrice" placeholder="السعر">
         <select id="cUnit"></select>
       </div>
       <div class="acts">
@@ -95,7 +108,10 @@
       <div class="mine" id="mine"></div>
     </div>
     <div class="hint" id="priceHint"></div>
-    <div class="hint">🔄 صورة ثانية للصنف • 📷 صوّر الصنف من محلك (اختياري)</div>
+    <div class="hint">🔄 صورة ثانية للصنف • 📷 صوّر الصنف من محلك • 🏷️ سعر قبل التخفيض</div>
+    <label class="toggle"><input type="checkbox" id="autoCut"> ✂️ شيل خلفية صوري تلقائياً</label>
+    <label style="margin-top:12px">💾 احفظ الأصناف الحالية كقائمة</label>
+    <div class="saveList"><input id="listName" placeholder="مثلاً: خضار، فواكه، عروض الجمعة"><button id="saveListBtn">حفظ</button></div>
   </div>
 
   <div class="card">
@@ -105,6 +121,12 @@
     <div id="preview"></div>
     <button class="btn share" id="shareBtn">مشاركة على فيسبوك</button>
     <button class="btn save" id="saveBtn">حفظ في الصور</button>
+    <button class="btn" id="capBtn" style="background:#eef3f0;color:var(--ink);margin-top:8px">📝 نص المنشور</button>
+    <div id="capBox" style="display:none;margin-top:8px">
+      <textarea id="capText"></textarea>
+      <button class="btn save" id="copyCap" style="margin-top:6px">📋 نسخ النص</button>
+      <div class="hint">النص بينسخ تلقائياً كمان لما تكبس مشاركة — الصقه بالمنشور.</div>
+    </div>
     <div class="hint" id="modeHint"></div>
   </div>
 </main>
@@ -154,6 +176,9 @@ let state = Object.assign({
 if (!state.variant) state.variant = {};
 if (!state.mode) state.mode = "each";
 if (!state.size) state.size = "post";
+if (!state.lists) state.lists = {};     // saved lists: name -> rows
+if (!state.daily) state.daily = {};     // auto snapshot per day: "YYYY-MM-DD" -> rows
+if (state.autoCut === undefined) state.autoCut = true;
 // v0.5: JOD prices are typed in قرش — convert old dinar prices like "1.99" once
 if (!state.piastres) {
   if (state.cur === "د.أ") state.rows.forEach(r => { const n = toNum(r.price); if (String(r.price).match(/[.,٫]/) && !isNaN(n)) r.price = String(Math.round(n * 100)); });
@@ -184,7 +209,8 @@ function variantCount(item) { const pk = photoKey(item); return pk && bundled[pk
 async function productImg(item) {
   if (photos[item]) {
     if (!imgCache["ph:" + item]) imgCache["ph:" + item] = await loadImg(photos[item]);
-    return { img: imgCache["ph:" + item], photo: true };
+    const cut = photos[item].startsWith("data:image/png");   // background removed → draw like the bundled photos
+    return { img: imgCache["ph:" + item], photo: !cut, cut };
   }
   const pk = photoKey(item), files = pk && bundled[pk];
   if (files && files.length) {
@@ -213,8 +239,54 @@ function pickImage(maxSide, fmt) {
   });
 }
 
+/* ---------- background removal (on the phone, ML Kit) ---------- */
+const bgWait = {};
+window.__bgDone = (id, data) => { const f = bgWait[id]; delete bgWait[id]; if (f) f(data); };
+function trimAlpha(dataUrl) {
+  return loadImg(dataUrl).then(im => {
+    if (!im) return null;
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y += 2) for (let i = 0; i < c.width; i += 2) {
+      if (d[(y * c.width + i) * 4 + 3] > 24) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0 || (x1 - x0) * (y1 - y0) < c.width * c.height * 0.02) return null;   // nothing (or almost nothing) found
+    const o = document.createElement("canvas"); o.width = x1 - x0 + 2; o.height = y1 - y0 + 2;
+    o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+    return o.toDataURL("image/png");
+  });
+}
+function removeBackground(dataUrl) {
+  if (!(window.Android && Android.removeBackground)) return Promise.resolve(null);
+  return new Promise(res => {
+    const id = "b" + Date.now() + Math.random().toString(36).slice(2, 6);
+    const t = setTimeout(() => { delete bgWait[id]; res(null); }, 30000);
+    bgWait[id] = d => { clearTimeout(t); res(d ? trimAlpha(d) : null); };
+    try { Android.removeBackground(id, dataUrl); } catch(e) { clearTimeout(t); res(null); }
+  });
+}
+function status(msg) { const h = $("priceHint"); h.textContent = msg; }
+async function pickProductPhoto() {
+  const u = await pickImage(1000, "image/jpeg"); if (!u) return null;
+  if (!state.autoCut || !(window.Android && Android.removeBackground)) return u;
+  status("✂️ جاري شيل الخلفية…");
+  const cut = await removeBackground(u);
+  status(cut ? "✅ تم شيل الخلفية" : "ℹ️ ما زبط شيل الخلفية (أول مرة بتنزل الأداة — جرّب كمان دقيقة). الصورة رح تطلع بدائرة.");
+  setTimeout(() => renderRows(), 3500);
+  return cut || u;
+}
+
 /* ---------- form ---------- */
-function save() { store.set("khodar2", state); draw(); }
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const copyRows = rows => JSON.parse(JSON.stringify(rows));
+function snapshot() {
+  if (!state.rows.some(r => r.item && String(r.price).trim())) return;
+  state.daily[today()] = copyRows(state.rows);
+  const keys = Object.keys(state.daily).sort(); while (keys.length > 10) delete state.daily[keys.shift()];
+}
+function save() { snapshot(); store.set("khodar2", state); draw(); if ($("capBox").style.display !== "none") $("capText").value = caption(); }
 function renderThemes() {
   $("themes").innerHTML = "";
   THEMES.forEach((t, i) => {
@@ -254,18 +326,30 @@ function renderRows() {
     nxt.disabled = vc < 2 || !!photos[r.item]; if (nxt.disabled) nxt.style.opacity = .45;
     nxt.onclick = () => { state.variant[r.item] = ((state.variant[r.item] || 0) + 1) % vc; renderRows(); save(); };
     const ph = document.createElement("button");
-    if (photos[r.item]) { ph.className = "thumb"; ph.style.backgroundImage = `url("${photos[r.item]}")`; } else ph.textContent = "📷 صورتي";
+    if (photos[r.item]) { ph.className = "thumb"; ph.style.backgroundImage = `url("${photos[r.item]}")`; ph.style.backgroundColor = "#fff"; ph.style.backgroundSize = "contain"; ph.style.backgroundRepeat = "no-repeat"; } else ph.textContent = "📷 صورتي";
     ph.onclick = async () => {
       if (photos[r.item] && confirm("حذف صورتك لـ " + r.item + "؟\n(إلغاء = اختيار صورة جديدة)")) { delete photos[r.item]; delete imgCache["ph:" + r.item]; await idb.del("ph:" + r.item); renderRows(); draw(); return; }
-      const u = await pickImage(1000, "image/jpeg"); if (!u) return;
+      const u = await pickProductPhoto(); if (!u) return;
       photos[r.item] = u; delete imgCache["ph:" + r.item]; await idb.set("ph:" + r.item, u); renderRows(); draw();
     };
+    const sale = document.createElement("button"); sale.textContent = "🏷️"; sale.title = "سعر قبل التخفيض";
+    sale.style.flex = "none"; sale.style.width = "44px"; if (r.old) sale.style.background = "#fff4d6";
+    sale.onclick = () => { r.showOld = !r.showOld; if (!r.showOld) r.old = ""; renderRows(); save(); };
     const del = document.createElement("button"); del.className = "del"; del.textContent = "×";
     del.onclick = () => { state.rows.splice(i, 1); renderRows(); save(); };
-    acts.append(nxt, ph, del);
-    wrap.append(d, acts); box.appendChild(wrap);
+    acts.append(nxt, ph, sale, del);
+    wrap.append(d, acts);
+    if (r.showOld || r.old) {
+      const o = document.createElement("div"); o.className = "old";
+      const oi = document.createElement("input"); oi.inputMode = jod ? "numeric" : "decimal"; oi.value = r.old || "";
+      oi.placeholder = jod ? "السعر قبل (بالقرش)" : "السعر قبل";
+      oi.oninput = () => { r.old = oi.value; save(); };
+      o.append(document.createTextNode("🏷️ كان:"), oi); wrap.appendChild(o);
+    }
+    box.appendChild(wrap);
   });
   $("priceHint").textContent = state.cur === "د.أ" ? "💡 اكتب السعر بالقرش: 250 = 2.5 دينار • 99 = 99 قرش" : "";
+  renderLists();
   $("addRow").style.display = state.rows.length >= (state.mode === "list" ? 6 : 10) ? "none" : "block";
 }
 const SIZES = [["post","⬜ منشور"],["story","📱 ستوري"]];
@@ -337,6 +421,20 @@ function burst(ctx, cx, cy, R, text, t) {
   fit(ctx, text, R*1.9, R*.5, 900); ctx.fillText(text, 0, 4);
   ctx.restore();
 }
+// "كان 99 قرش" with a strike-through line; returns nothing if there is no real discount
+function hasDiscount(r) { const a = toNum(r.old), b = toNum(r.price); return !isNaN(a) && !isNaN(b) && a > b; }
+function oldText(r) { const [n, w] = priceParts(r.old, state.cur); return `كان ${n} ${w}`; }
+function drawOld(ctx, r, cx, cy, size, color) {
+  if (!hasDiscount(r)) return;
+  const txt = oldText(r);
+  ctx.save(); ctx.font = font(800, size); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = color;
+  ctx.fillText(txt, cx, cy);
+  const w = ctx.measureText(txt).width;
+  ctx.strokeStyle = "#d32f2f"; ctx.lineWidth = Math.max(3, size * .12); ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(cx - w/2 - 6, cy + size * .12); ctx.lineTo(cx + w/2 + 6, cy - size * .12); ctx.stroke();
+  ctx.restore();
+}
+function discountPct(r) { return Math.round((1 - toNum(r.price) / toNum(r.old)) * 100); }
 function drawProduct(ctx, p, cx, cy, size, t) {
   if (!p.img) return;
   if (!p.photo) {
@@ -442,7 +540,7 @@ function drawPost(cv, rows, prods) {
       : { brand: 50, burstY: 150, prodY: 470, prod: p.photo ? 470 : 520, tagY: 620, tagW: 220, tagH: 300 };
     waves(ctx, W, L.prodY, t);
     brand(ctx, W, t, L.brand);
-    burst(ctx, 250, L.burstY, 105, state.badge.trim() || "عرض اليوم", t);
+    burst(ctx, 250, L.burstY, 105, hasDiscount(r) && discountPct(r) >= 5 ? `خصم ${discountPct(r)}%` : (state.badge.trim() || "عرض اليوم"), t);
     const fh = footer(ctx, W, H, t, story ? SAFE : 26);
     drawProduct(ctx, p, W*.55, L.prodY, L.prod, t);
     // name
@@ -452,6 +550,11 @@ function drawPost(cv, rows, prods) {
     const nx = W - 80 - L.tagW - 30;
     fit(ctx, r.item, nx - 60, story ? 190 : 170, 900); ctx.strokeText(r.item, nx, nameY); ctx.fillText(r.item, nx, nameY); ctx.restore();
     priceTag(ctx, W - 80 - L.tagW, L.tagY, L.tagW, L.tagH, r.price, state.cur, r.unit, t);
+    if (hasDiscount(r)) {   // white pill with the old price, just above the red tag
+      const pw = L.tagW + 60, px = W - 80 - L.tagW - 30, py = L.tagY - 92;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.15)"; ctx.shadowBlur = 14; ctx.fillStyle = "#fff"; rr(ctx, px, py, pw, 70, 35); ctx.fill(); ctx.restore();
+      drawOld(ctx, r, px + pw/2, py + 37, 40, "#555");
+    }
   } else {
     // header
     const y0 = story ? SAFE - 40 : 0;
@@ -478,11 +581,15 @@ function drawPost(cv, rows, prods) {
         priceTag(ctx, x + 22, y + (ch - tagH)/2 - 4, tagW, tagH, r.price, state.cur, r.unit, t);
         ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         const nx = x + 22 + tagW + (cw - ch - 22 - tagW) / 2;
-        fit(ctx, r.item, cw - ch - tagW - 50, 92, 900); ctx.fillText(r.item, nx, y + ch/2 + 4);
+        const ny = hasDiscount(r) ? y + ch/2 - 22 : y + ch/2 + 4;
+        fit(ctx, r.item, cw - ch - tagW - 50, 92, 900); ctx.fillText(r.item, nx, ny);
+        drawOld(ctx, r, nx, y + ch/2 + 58, 38, "#666");
       } else {
         const lw = cw - ch - 36, lx = x + 18, cxl = lx + lw/2;
         ctx.fillStyle = "#2b2b2b"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        fit(ctx, r.item, lw - 10, Math.min(64, ch * .22), 900); ctx.fillText(r.item, cxl, y + ch * .27);
+        const disc = hasDiscount(r);
+        fit(ctx, r.item, lw - 10, Math.min(64, ch * (disc ? .18 : .22)), 900); ctx.fillText(r.item, cxl, y + ch * (disc ? .17 : .27));
+        drawOld(ctx, r, cxl, y + ch * .35, Math.min(30, ch * .1), "#666");
         priceBox(ctx, lx, y + ch * .45, lw, ch * .44, r.price, state.cur, r.unit, t);
       }
     });
@@ -498,15 +605,91 @@ async function webShare() {
 }
 function download() { pngs().forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.download = `prices_${i + 1}.png`; a.click(); }); }
 
-$("shareBtn").onclick = () => window.Android ? Android.shareImages(JSON.stringify(pngs())) : webShare();
+const EMO = { "بندورة":"🍅","خيار":"🥒","بطاطا":"🥔","بطاطا حلوة":"🍠","بصل":"🧅","بصل أخضر":"🧅","ثوم":"🧄","جزر":"🥕","باذنجان":"🍆",
+  "فلفل حلو":"🫑","فلفل أخضر":"🫑","فلفل أحمر":"🫑","فلفل حار":"🌶️","كوسا":"🥒","خس":"🥬","ملفوف":"🥬","ملفوف أحمر":"🥬","زهرة":"🥦","بروكلي":"🥦",
+  "ذرة":"🌽","فطر":"🍄","بازيلا":"🫛","زنجبيل":"🫚","بقدونس":"🌿","كزبرة":"🌿","نعنع":"🌿","زيتون":"🫒","ليمون":"🍋","ليمون أخضر":"🍋",
+  "تفاح":"🍎","تفاح أخضر":"🍏","موز":"🍌","برتقال":"🍊","مندلينا":"🍊","كلمنتينا":"🍊","بوملي":"🍋","عنب":"🍇","بطيخ":"🍉","شمام":"🍈",
+  "فراولة":"🍓","كرز":"🍒","كرز أخضر":"🟢","خوخ":"🟣","دراق":"🍑","إجاص":"🍐","أناناس":"🍍","مانجا":"🥭","كيوي":"🥝","أفوكادو":"🥑",
+  "جوز هند":"🥥","توت":"🫐","كستنا":"🌰","كستنا تاي":"🌰" };
+function caption() {
+  const rows = state.rows.filter(r => r.item && String(r.price).trim());
+  const shop = state.shop.trim();
+  let date = ""; try { date = new Date().toLocaleDateString("ar-JO", { weekday:"long", day:"numeric", month:"long" }); } catch(e) {}
+  const L = [];
+  L.push(`${hasAnyDiscount(rows) ? "🔥 عروض" : "🛒 " + (state.title.trim() || "أسعار اليوم")}${shop ? " عند " + shop : ""}${date ? " – " + date : ""}`);
+  L.push("");
+  rows.forEach(r => {
+    const [n, w] = priceParts(r.price, state.cur);
+    let line = `${EMO[r.item] || "✅"} ${r.item}: ${n} ${w} / ${UNIT_DEF[r.unit] || r.unit}`;
+    if (hasDiscount(r)) { const [on, ow] = priceParts(r.old, state.cur); line += ` (بدل ${on} ${ow}) 🔻`; }
+    L.push(line);
+  });
+  L.push("");
+  L.push("طازة كل يوم 🌿");
+  if (state.addr.trim()) L.push("📍 " + state.addr.trim());
+  if (state.phone.trim()) L.push("📞 للطلب والتوصيل: " + state.phone.trim());
+  L.push("");
+  const tag = shop ? "#" + shop.replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "") + " " : "";
+  L.push(tag + "#خضار #فواكه #عروض #أسعار_اليوم");
+  return L.join("\n");
+}
+function hasAnyDiscount(rows) { return rows.some(hasDiscount); }
+function copyText(t) {
+  if (window.Android && Android.copyText) { Android.copyText(t); return; }
+  try { navigator.clipboard.writeText(t); } catch(e) { const a = $("capText"); a.value = t; a.select(); try { document.execCommand("copy"); } catch(_) {} }
+}
+$("capBtn").onclick = () => { const b = $("capBox"); const show = b.style.display === "none"; b.style.display = show ? "block" : "none"; if (show) $("capText").value = caption(); };
+$("copyCap").onclick = () => { copyText($("capText").value); $("copyCap").textContent = "✅ تم النسخ"; setTimeout(() => $("copyCap").textContent = "📋 نسخ النص", 1800); };
+const currentCaption = () => ($("capBox").style.display !== "none" && $("capText").value.trim()) ? $("capText").value : caption();
+$("shareBtn").onclick = () => {
+  const cap = currentCaption();
+  if (window.Android && Android.shareImagesWithText) return Android.shareImagesWithText(JSON.stringify(pngs()), cap);
+  copyText(cap);
+  return window.Android ? Android.shareImages(JSON.stringify(pngs())) : webShare();
+};
 $("saveBtn").onclick = () => window.Android ? Android.saveImages(JSON.stringify(pngs())) : download();
+/* ---------- saved lists & yesterday's prices ---------- */
+function lastDay() {
+  const t = today(), keys = Object.keys(state.daily).filter(k => k < t).sort();
+  return keys.length ? keys[keys.length - 1] : null;
+}
+function dayLabel(k) { try { return new Date(k + "T12:00:00").toLocaleDateString("ar-JO", { weekday:"long", day:"numeric", month:"long" }); } catch(e) { return k; } }
+function loadRows(rows) { state.rows = copyRows(rows).map(r => Object.assign(r, { showOld: !!r.old })); renderRows(); save(); }
+function renderLists() {
+  const box = $("lists"); box.innerHTML = "";
+  const ld = lastDay();
+  if (ld) {
+    const b = document.createElement("button"); b.className = "y"; b.textContent = "↩️ أسعار " + dayLabel(ld);
+    b.onclick = () => { if (confirm("ترجع أصناف وأسعار " + dayLabel(ld) + "؟")) loadRows(state.daily[ld]); };
+    box.appendChild(b);
+  }
+  Object.keys(state.lists).forEach(name => {
+    const b = document.createElement("button"); b.textContent = "📋 " + name;
+    b.onclick = () => { if (confirm("تفتح قائمة \"" + name + "\"؟ الأصناف الحالية رح تتبدل.")) loadRows(state.lists[name]); };
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "×";
+    x.onclick = () => { if (confirm("حذف قائمة \"" + name + "\"؟")) { delete state.lists[name]; renderLists(); store.set("khodar2", state); } };
+    box.append(b, x);
+  });
+}
+$("saveListBtn").onclick = () => {
+  const name = $("listName").value.trim(); if (!name) { $("listName").focus(); return; }
+  if (!state.rows.length) return;
+  state.lists[name] = copyRows(state.rows); $("listName").value = "";
+  renderLists(); store.set("khodar2", state);
+  $("saveListBtn").textContent = "✅"; setTimeout(() => $("saveListBtn").textContent = "حفظ", 1500);
+};
+$("autoCut").checked = !!state.autoCut;
+$("autoCut").onchange = () => { state.autoCut = $("autoCut").checked; store.set("khodar2", state); };
+
 /* ---------- the shop's own items ---------- */
 if (!state.custom) state.custom = [];
 let cPhotoData = null;
 UNITS.forEach(u => { const o = document.createElement("option"); o.textContent = u; $("cUnit").appendChild(o); });
+const setCPricePh = () => { const jod = state.cur === "د.أ"; $("cPrice").placeholder = jod ? "السعر بالقرش" : "السعر"; $("cPrice").inputMode = jod ? "numeric" : "decimal"; };
+setCPricePh();
 $("customToggle").onclick = () => { const b = $("customBox"); b.style.display = b.style.display === "none" ? "block" : "none"; };
 $("cPhoto").onclick = async () => {
-  const u = await pickImage(1000, "image/jpeg"); if (!u) return;
+  const u = await pickProductPhoto(); if (!u) return;
   cPhotoData = u; $("cPhoto").textContent = "✅ تم اختيار الصورة";
 };
 $("cAdd").onclick = async () => {
@@ -516,8 +699,11 @@ $("cAdd").onclick = async () => {
   if (!exists) state.custom.push({ name, unit: $("cUnit").value });
   else { const c = state.custom.find(x => x.name === name); if (c) c.unit = $("cUnit").value; }
   if (cPhotoData) { photos[name] = cPhotoData; delete imgCache["ph:" + name]; await idb.set("ph:" + name, cPhotoData); }
-  if (!state.rows.some(r => r.item === name)) state.rows.push({ item: name, price: "", unit: defUnit(name) });
-  cPhotoData = null; $("cName").value = ""; $("cPhoto").textContent = "📷 اختر صورته";
+  const price = $("cPrice").value.trim();
+  const row = state.rows.find(r => r.item === name);
+  if (row) { if (price) row.price = price; row.unit = defUnit(name); }
+  else state.rows.push({ item: name, price, unit: defUnit(name) });
+  cPhotoData = null; $("cName").value = ""; $("cPrice").value = ""; $("cPhoto").textContent = "📷 اختر صورته";
   renderCustom(); renderRows(); save();
 };
 function renderCustom() {
@@ -538,7 +724,7 @@ function renderCustom() {
 }
 
 $("addRow").onclick = () => { const used = state.rows.map(r => r.item); const nx = allItems().find(x => !used.includes(x[0])); const it = nx ? nx[0] : ITEMS[0][0]; state.rows.push({ item: it, price:"", unit: defUnit(it) }); renderRows(); save(); };
-["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; if (k === "cur") renderRows(); save(); }; });
+["shop","phone","addr","cur","title","badge"].forEach(k => { $(k).value = state[k]; $(k).oninput = $(k).onchange = () => { state[k] = $(k).value; if (k === "cur") { renderRows(); setCPricePh(); } save(); }; });
 $("logoBtn").onclick = async () => {
   const u = await pickImage(600, "image/png"); if (!u) return;
   await idb.set("logo", u); logoImg = await loadImg(u); showLogo(u); draw();

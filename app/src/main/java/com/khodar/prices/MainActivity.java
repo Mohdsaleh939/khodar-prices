@@ -23,6 +23,15 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.io.ByteArrayOutputStream;
+import org.json.JSONObject;
+import android.content.ClipboardManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation;
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter;
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions;
 import org.json.JSONArray;
 import android.content.ClipData;
 
@@ -69,6 +78,11 @@ public class MainActivity extends Activity {
         return Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
     }
 
+    private void bgDone(String id, String data) {
+        final String js = "window.__bgDone(" + JSONObject.quote(id) + "," + (data == null ? "null" : JSONObject.quote(data)) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
     private void toast(final String msg) {
         runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
     }
@@ -110,7 +124,49 @@ public class MainActivity extends Activity {
             }
         }
         @JavascriptInterface
-        public void shareImages(String json) {
+        public void copyText(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("caption", text));
+            });
+        }
+
+        /** Share the images and put the caption on the clipboard (Facebook ignores text from other apps). */
+        @JavascriptInterface
+        public void shareImagesWithText(String json, String text) {
+            copyText(text);
+            toast("تم نسخ نص المنشور — الصقه بالمنشور");
+            shareImages(json, text);
+        }
+
+        @JavascriptInterface
+        public void shareImages(String json) { shareImages(json, null); }
+
+        /** Cut the subject out of a photo on the device (ML Kit subject segmentation). Result -> window.__bgDone(id, pngDataUrl|null) */
+        @JavascriptInterface
+        public void removeBackground(final String id, String dataUrl) {
+            try {
+                byte[] bytes = decode(dataUrl);
+                Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bmp == null) { bgDone(id, null); return; }
+                final SubjectSegmenter seg = SubjectSegmentation.getClient(
+                        new SubjectSegmenterOptions.Builder().enableForegroundBitmap().build());
+                seg.process(InputImage.fromBitmap(bmp, 0))
+                        .addOnSuccessListener(result -> {
+                            Bitmap fg = result.getForegroundBitmap();
+                            if (fg == null) { bgDone(id, null); seg.close(); return; }
+                            ByteArrayOutputStream out = new ByteArrayOutputStream();
+                            fg.compress(Bitmap.CompressFormat.PNG, 100, out);
+                            bgDone(id, "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
+                            seg.close();
+                        })
+                        .addOnFailureListener(e -> { bgDone(id, null); seg.close(); });
+            } catch (Throwable e) {
+                bgDone(id, null);
+            }
+        }
+
+        private void shareImages(String json, String text) {
             try {
                 JSONArray arr = new JSONArray(json);
                 File dir = new File(getCacheDir(), "images");
@@ -134,6 +190,7 @@ public class MainActivity extends Activity {
                     for (int k = 1; k < uris.size(); k++) clip.addItem(new ClipData.Item(uris.get(k)));
                     i.setClipData(clip);
                     i.setType("image/png");
+                    if (text != null) i.putExtra(Intent.EXTRA_TEXT, text);   // WhatsApp & others use it
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(Intent.createChooser(i, "شارك التصاميم"));
                 });
